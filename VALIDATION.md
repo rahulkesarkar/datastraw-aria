@@ -38,7 +38,7 @@ Last updated: 29 December 2026
 - During a live response, Aria stopped speaking when the customer interrupted and listened for the follow-up. The transcript captured only part of the interruption phrase, so speech recognition during barge-in was not fully accurate.
 - During a silence test, Aria issued a check-in, later gave a polite closing that it would end the chat, and the call ended automatically without the customer pressing End Call. The transcript also showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. Automatic termination worked; the exact one-check-in sequence still needs a clean test with acoustic echo isolated.
 - The Manager Panel showed the 0.7x–1.3x speaking-speed range with 1.0x default. Audible speed changes were tested earlier.
-- Manager voice-related tests included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions and settings persistence after refresh. I subsequently confirmed that active-call speed/tone changes work in the deployed workspace. A public check found that Reset left modified settings unchanged; the latest frontend commit serializes pending settings saves and waits for them to finish before requesting the defaults. This correction awaits a successful Render redeployment and retest.
+- Manager voice-related tests included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions and settings persistence after refresh. I confirmed that active-call speed/tone changes work in the deployed workspace. I also confirmed that Reset restores defaults and the Call History Refresh button reloads records successfully.
 - Background-noise tolerance has not been independently verified.
 - The response-start timing shown in the interface is a diagnostic value. I have not independently measured customer-finish-to-first-audio latency against the assignment's under-2-second target.
 
@@ -76,7 +76,7 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 - I inspected the saved public order-lookup call record: `customer_verified` was `true`, `order_id` was `ORD103`, and `tools_used` included `get_order_details`.
 - The public transcript showed 9 messages. The interface reported 0.60s average response start and 0.53s for the latest response; these are UI diagnostics, not an independent end-to-end latency benchmark.
 - The public app is deployed on Render with a persistent Neon PostgreSQL database. I confirmed that the updated Voice Agent deployment is Live and works. I also confirmed that interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and human handoff work, and that the handoff is recorded.
-- The candidate reported that manager Reset did not restore defaults. The latest frontend commit corrects the settings-save/reset ordering; the refreshed Call History control now fetches `/api/calls` and displays a result message. Both UI corrections await verification after the next successful Render deployment.
+- I confirmed that Reset restores the defaults and that Call History Refresh reloads call records and displays its result message.
 - Render Free services can spin down after inactivity, so a cold start may delay the first request. Public access has been verified, but uninterrupted always-warm availability is not guaranteed on the free plan.
 
 ## 5. Error handling previously tested
@@ -92,7 +92,7 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 4. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
 5. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
 6. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
-7. After the latest frontend commit is Live on Render, verify that Reset restores all defaults and that the Call History Refresh button reloads records and displays its status.
+7. After the latest Overview change is Live on Render, verify that all follow-up records appear in the scrollable panel and that each row opens its call details.
 
 Operating limitations:
 
@@ -122,11 +122,16 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Human handoff details are recorded.
 - Manager settings remain saved after refresh.
 
-**Latest frontend corrections committed after that live check:**
-- Reset now clears a pending debounce save, waits for any settings write already in progress, and only then requests the server defaults. This prevents an older settings write from overwriting the reset.
+**UI corrections confirmed in the deployed version:**
+- Reset restores the default voice settings.
 - The redundant refresh icon beside the AM avatar has been removed.
-- The written Refresh button on Call History now fetches the call records directly, shows a loading state, and reports how many records were loaded.
-- These corrections need a successful new Render deployment and a browser retest. The latest source change has not yet been build-verified in this environment.
+- The written Refresh button on Call History reloads call records and reports the result.
+
+**Latest Overview correction committed after those checks:**
+- The backend dashboard query no longer caps follow-up records at ten.
+- The frontend no longer limits the list to three rows.
+- The list is displayed in a bounded, scrollable panel, and each row remains clickable to open its call details.
+- This latest change still needs a successful Render deployment and browser verification. The current frontend/backend source changes have not been rebuilt in this environment.
 
 **Previously verified automated checks:** the backend test suite passed (38 tests), and the prior frontend TypeScript check and production build passed (Vite 8.4.6; 2,244 modules). Those results predate the latest frontend corrections.
 
