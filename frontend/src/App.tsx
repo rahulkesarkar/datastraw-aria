@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, AudioLines, Bot, Check, CheckCircle2,
-  ChevronRight, CircleHelp, Clock3, Headphones, LayoutDashboard, LoaderCircle,
+  ChevronRight, CircleHelp, Clock3, LayoutDashboard, LoaderCircle,
   MessageSquareText, PhoneCall, Play, RefreshCw, Search, Settings2, ShieldCheck,
   Sparkles, X,
 } from 'lucide-react'
@@ -353,7 +353,7 @@ function ManagerApp() {
 }
 
 function App() {
-  const pathname = window.location.pathname.replace(/\\/+$/, '') || '/'
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
   return pathname === '/manager' ? <ManagerApp /> : <CustomerApp />
 }
 
