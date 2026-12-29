@@ -60,8 +60,8 @@ These figures represent my synthetic test dataset and are not actual business pe
 
 ## 4. Checks I still need to complete
 
-1. Test interruption handling and verify that Aria stops speaking when interrupted.
-2. Test light background noise to ensure it does not unnecessarily interrupt Aria.
+1. Test interruption handling and verify that Aria stops speaking when interrupted with the updated LOW speech-start sensitivity.
+2. Test light background noise to verify LOW speech-start sensitivity reduces false triggers without causing missed customer speech.
 3. Verify that silence triggers exactly one check-in followed by polite call termination.
 4. Measure customer-finish-to-Aria-audio-start latency in Chrome. The assignment targets under 2 seconds, with under 1.5 seconds considered strong.
 5. Verify all three tones, the complete 0.7x–1.3x speed range, and all language-control modes.
@@ -69,7 +69,7 @@ These figures represent my synthetic test dataset and are not actual business pe
 7. Verify that controls which cannot change during an active call display "Applies from next call".
 8. Test wrong and missing order IDs and incorrect registered phone digits through the live interface.
 9. Verify COD eligibility at the ₹2,500 threshold, return eligibility, delivery information and damaged-item photo requirements.
-10. Verify the complete structured call record against every field specified in the assessment.
+10. Verify every structured record field in saved call details, including the displayed speed, tone, voice and reply length.
 11. Deploy the frontend, backend and persistent database.
 12. Test the public application in Chrome without being logged in.
 13. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
