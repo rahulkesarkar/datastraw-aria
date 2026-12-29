@@ -147,11 +147,14 @@ function ManagerApp() {
   const [selectedCall, setSelectedCall] = useState<CallRecord | null>(null)
   const [loading, setLoading] = useState(true)
   const [backendWaking, setBackendWaking] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
+  const [refreshingHistory, setRefreshingHistory] = useState(false)
+  const [resettingSettings, setResettingSettings] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
   const [previewingVoice, setPreviewingVoice] = useState<string | null>(null)
   const [historyQuery, setHistoryQuery] = useState('')
   const saveTimer = useRef<number | null>(null)
+  const settingsWriteQueue = useRef<Promise<void>>(Promise.resolve())
+  const resettingSettingsRef = useRef(false)
   const previewAudio = useRef<HTMLAudioElement | null>(null)
   const previousPage = useRef<Page>(page)
 
@@ -171,8 +174,7 @@ function ManagerApp() {
     return () => window.removeEventListener("popstate", handlePopState)
   }, [])
 
-  const refreshData = useCallback(async (silent = false) => {
-    if (!silent) setRefreshing(true)
+  const refreshData = useCallback(async () => {
     try {
       const [nextOrders, nextCalls, nextDashboard] = await Promise.all([
         api<Order[]>('/api/orders'), api<CallRecord[]>('/api/calls'), api<DashboardData>('/api/dashboard'),
@@ -184,8 +186,37 @@ function ManagerApp() {
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to load application data.' })
     } finally {
       setLoading(false)
-      setRefreshing(false)
     }
+  }, [])
+
+  const refreshHistory = async () => {
+    if (refreshingHistory) return
+    setRefreshingHistory(true)
+    try {
+      const nextCalls = await api<CallRecord[]>('/api/calls')
+      setCalls(nextCalls)
+      setNotice({
+        kind: 'success',
+        text: `Call history refreshed. ${nextCalls.length} record${nextCalls.length === 1 ? '' : 's'} loaded.`,
+      })
+    } catch (error) {
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to refresh call history.' })
+    } finally {
+      setRefreshingHistory(false)
+    }
+  }
+
+  const persistSettings = useCallback((nextSettings: ManagerSettings) => {
+    const write = settingsWriteQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        await api<ManagerSettings>('/api/settings', {
+          method: 'PUT',
+          body: JSON.stringify(nextSettings),
+        })
+      })
+    settingsWriteQueue.current = write
+    return write
   }, [])
 
   useEffect(() => {
@@ -224,22 +255,28 @@ function ManagerApp() {
   }, [])
 
   useEffect(() => {
-    if (previousPage.current !== page && page !== "voice") void refreshData(true)
+    if (previousPage.current !== page && page !== "voice") void refreshData()
     previousPage.current = page
   }, [page, refreshData])
 
   useEffect(() => {
     if (!settingsLoaded) return
-    if (saveTimer.current) window.clearTimeout(saveTimer.current)
+    if (saveTimer.current !== null) window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => {
-      api<ManagerSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(settings) })
+      saveTimer.current = null
+      void persistSettings(settings)
         .then(() => {
           setNotice({ kind: 'success', text: 'Manager settings saved.' })
         })
         .catch((error: unknown) => setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not save manager settings.' }))
     }, 350)
-    return () => { if (saveTimer.current) window.clearTimeout(saveTimer.current) }
-  }, [settings, settingsLoaded]) // The customer page polls persisted settings and applies changes to an active call.
+    return () => {
+      if (saveTimer.current !== null) {
+        window.clearTimeout(saveTimer.current)
+        saveTimer.current = null
+      }
+    }
+  }, [settings, settingsLoaded, persistSettings]) // The customer page polls persisted settings and applies changes to an active call.
 
   useEffect(() => {
     if (!notice) return
@@ -248,16 +285,31 @@ function ManagerApp() {
   }, [notice])
 
   const updateSetting = <K extends keyof ManagerSettings>(key: K, value: ManagerSettings[K]) => {
+    if (resettingSettingsRef.current) return
     setSettings((current) => ({ ...current, [key]: value }))
   }
 
   const resetSettings = async () => {
+    if (resettingSettingsRef.current) return
+    resettingSettingsRef.current = true
+    setResettingSettings(true)
+
+    if (saveTimer.current !== null) {
+      window.clearTimeout(saveTimer.current)
+      saveTimer.current = null
+    }
+
     try {
+      // Finish any settings write already sent before resetting the server values.
+      await settingsWriteQueue.current.catch(() => undefined)
       const reset = await api<ManagerSettings>('/api/settings/reset', { method: 'POST' })
       setSettings(reset)
       setNotice({ kind: 'success', text: 'All voice settings have been restored to their defaults.' })
     } catch (error) {
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not reset settings.' })
+    } finally {
+      resettingSettingsRef.current = false
+      setResettingSettings(false)
     }
   }
 
@@ -289,7 +341,7 @@ function ManagerApp() {
   const resetOrders = async () => {
     try {
       await api('/api/orders/reset', { method: 'POST' })
-      await refreshData(true)
+      await refreshData()
       setNotice({ kind: 'success', text: 'The six original sample orders have been restored.' })
     } catch (error) {
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not reset demo orders.' })
@@ -328,7 +380,7 @@ function ManagerApp() {
     </aside>
 
     <main className="main-area">
-      {page !== "voice" && <header className="topbar"><div className="topbar-right"><button className="icon-button" aria-label="Refresh data" onClick={() => void refreshData()} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={17} /> : <RefreshCw size={17} />}</button><div className="avatar">AM</div></div></header>}
+      {page !== "voice" && <header className="topbar"><div className="topbar-right"><div className="avatar">AM</div></div></header>}
 
       {notice && <div className={`notice notice-${notice.kind}`} role="status"><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label="Dismiss message"><X size={15} /></button></div>}
 
@@ -357,7 +409,7 @@ function ManagerApp() {
       {page === "dashboard" && <section className="page-content manager-settings-page">
         <div className="page-heading"><div><h1>Manager Dashboard</h1></div></div>
         <div className="manager-settings-layout">
-          <section className="panel control-panel"><div className="panel-heading"><div><h2><Settings2 size={17} /> Manager controls</h2></div><button className="reset-link" onClick={() => void resetSettings()}>Reset</button></div>
+          <section className="panel control-panel"><div className="panel-heading"><div><h2><Settings2 size={17} /> Manager controls</h2></div><button className="reset-link" onClick={() => void resetSettings()} disabled={resettingSettings}>{resettingSettings ? 'Resetting…' : 'Reset'}</button></div>
             <div className="setting-block speed-setting"><div className="setting-title"><label htmlFor="speed-slider">Speaking speed</label><strong>{settings.speed.toFixed(1)}x</strong></div><input id="speed-slider" type="range" min="0.7" max="1.3" step="0.1" value={settings.speed} onChange={(event) => updateSetting('speed', Number(event.target.value))} /><div className="range-labels"><span>0.7x slower</span><span>1.3x faster</span></div></div>
             <SettingSelect label="Tone" value={settings.tone} options={['Friendly', 'Formal', 'Empathetic'] as const} onChange={(value) => updateSetting('tone', value)} />
             <div className="voice-setting"><div className="field-heading"><span>Voice</span><small>Applies from next call</small></div>{(['Aoede', 'Kore'] as const).map((voice) => <div className={`voice-option ${settings.voice === voice ? 'selected' : ''}`} key={voice}><button className="voice-choice" onClick={() => updateSetting('voice', voice)}><span className="voice-radio">{settings.voice === voice && <span />}</span><span><strong>{voice === 'Aoede' ? 'Aoede' : 'Kore'}</strong><small>{voice === 'Aoede' ? 'Breezy' : 'Firm'}</small></span></button><button className="preview-button" onClick={() => void previewVoice(voice)} disabled={previewingVoice !== null}>{previewingVoice === voice ? <LoaderCircle className="spin" size={15} /> : <Play size={14} />} Preview</button></div>)}</div>
@@ -369,7 +421,7 @@ function ManagerApp() {
         </div>
       </section>}
 
-      {page === 'history' && <section className="page-content"><div className="page-heading"><div><h1>Call history</h1></div><button className="secondary-button" onClick={() => void refreshData()}><RefreshCw size={15} /> Refresh</button></div>
+      {page === 'history' && <section className="page-content"><div className="page-heading"><div><h1>Call history</h1></div><button className="secondary-button" onClick={() => void refreshHistory()} disabled={refreshingHistory}>{refreshingHistory ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={15} />}{refreshingHistory ? 'Refreshing…' : 'Refresh'}</button></div>
         <section className="panel history-panel"><div className="history-toolbar"><div className="search-input"><Search size={16} /><input value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="Search by call ID, order or reason" /></div><span>{filteredCalls.length} records</span></div>
           {filteredCalls.length === 0 ? <div className="empty-state"><div className="empty-icon"><Clock3 size={22} /></div><strong>{calls.length === 0 ? 'No saved calls yet' : 'No matching calls'}</strong><span>{calls.length === 0 ? 'Completed calls will be stored here automatically.' : 'Try a different search term.'}</span></div> : <div className="table-wrap"><table className="data-table"><thead><tr><th>Call</th><th>Reason</th><th>Order</th><th>Language</th><th>Time</th><th>Outcome</th><th /></tr></thead><tbody>{filteredCalls.map((item) => <tr key={item.call_id} onClick={() => void openCall(item.call_id)}><td><strong>{item.call_id}</strong></td><td>{formatIntent(item.customer_intent)}</td><td>{item.order_id ?? '—'}</td><td>{item.language}</td><td>{formatDate(item.started_at)} · {formatTime(item.started_at)}</td><td><span className={`resolution-tag ${item.resolution_status.toLowerCase()}`}>{item.resolution_status.replaceAll('_', ' ')}</span></td><td><ChevronRight size={16} /></td></tr>)}</tbody></table></div>}
         </section>
