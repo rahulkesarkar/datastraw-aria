@@ -30,6 +30,7 @@ Last updated: 30 December 2026
 
 - Aria asked for both the order ID and the last four registered phone digits.
 - When the order ID was supplied without the phone digits, Aria withheld order details and asked for the missing verification value.
+- I tested an incorrect registered phone suffix through the public voice interface. Aria rejected the verification and stated that the digits did not match.
 - ORD-103 was verified using 1177; Aria reported the order as Processing.
 - Aria repeated the exact order and product, requested explicit confirmation, and cancelled only after the customer confirmed.
 - A later verified lookup reported ORD-103 as Cancelled.
@@ -52,7 +53,7 @@ Last updated: 30 December 2026
 - The displayed transcript includes per-response timestamps and response-start timings.
 - I audited all 17 records returned in the public dashboard's `calls_needing_follow_up` array. Every record contained all required top-level fields: `call_id`, `customer_intent`, `order_id`, `customer_verified`, `resolution_status`, `tools_used`, `handed_off_to_human`, `language`, `customer_sentiment`, `voice_settings`, `call_summary`, timestamps, transcript, response times and handoff details. All 17 voice-settings objects contained speed, tone, voice, language, reply length and custom instructions.
 - Cross-field checks found no mismatch between the human-handoff flag, `transfer_to_human` tool and handoff details; no verified record lacked an order ID; and transcript response timings matched the stored `response_times` arrays.
-- One very short call (`CALL-D296AFC805`) had an empty transcript, consistent with the call ending before a spoken turn was stored. The dashboard payload contains 17 follow-up calls, not the six resolved calls, so those six resolved records have not yet been audited field by field.
+- One very short call (`CALL-D296AFC805`) had an empty transcript, consistent with the call ending before a spoken turn was stored. Separately, I completed the audit of all six resolved-call records; this closes the earlier gap because the dashboard's `calls_needing_follow_up` payload contains only the 17 follow-up records.
 - Call timestamps are shown in Indian Standard Time.
 - In the local test workspace, call history remained available after resetting demo orders; all 83 local records were retained.
 - The Test Orders page showed all six original synthetic orders. Reset restored the original statuses, including ORD-103 to Processing.
@@ -79,6 +80,7 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 - I opened the public shipping-policy record and checked its structured call details, voice settings and transcript.
 - I tested public order retrieval in a separate voice call. The abbreviated ID `103` was not found; after supplying the full ID `ORD103` and registered phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing, with a total of ₹850.
 - I inspected the saved public order-lookup call record: `customer_verified` was `true`, `order_id` was `ORD103`, and `tools_used` included `get_order_details`.
+- I tested an incorrect registered phone suffix through the public voice interface; Aria responded that the digits did not match.
 - The public transcript showed 9 messages. The interface reported 0.60s average response start and 0.53s for the latest response; these are UI diagnostics. Separately, I confirmed in a live test that the assignment's response-time target is met.
 - The public app is deployed on Render with a persistent Neon PostgreSQL database. I confirmed that the updated Voice Agent deployment is Live and works. I also confirmed that interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and human handoff work, and that the handoff is recorded.
 - I confirmed that Reset restores the defaults and that Call History Refresh reloads call records and displays its result message.
@@ -91,12 +93,20 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 - Missing voice-provider configuration error displayed on screen.
 - The health endpoint did not disclose the API key.
 
-## 6. Remaining checks and limitations
+## 6. Remaining refinement and limitations
 
-1. Test an incorrect registered phone suffix through the live browser interface. I have deliberately left this test pending; the abbreviated ID `103` was rejected and the full ID `ORD103` was accepted.
-2. Audit the six resolved call records field by field. The 17 follow-up records from the public dashboard payload passed the field-presence and cross-field consistency checks described above.
-3. Check remaining free-tier Gemini API quota for the correct Google AI Studio project and preserve capacity for evaluator testing and the interview. This is account-specific and cannot be read through the repository or this chat.
-4. Repeat the silence test with microphone/speaker echo isolated to confirm the exact one-check-in sequence.
+The incorrect registered-phone-suffix test, the audit of all six resolved-call records and the Gemini AI Studio usage review are complete. The normal silence test also produced a check-in, polite closing and automatic call termination. One refinement remains: repeat the silence test with microphone/speaker echo isolated to confirm the exact one-check-in sequence without possible acoustic feedback.
+
+### Gemini AI Studio usage review
+
+I checked the Free-tier Rate Limits dashboard for the Default Gemini Project with the 28-day time range selected. It displayed these peak-usage comparisons:
+
+| Model | Peak RPM | Peak TPM | Peak RPD |
+|---|---:|---:|---:|
+| Gemini 4 Live | 3 / Unlimited | 5.34K / 65K | 68 / Unlimited |
+| Gemini Helium | 0 / 5 | 0 / 250K | 0 / 20 |
+
+These figures are peak usage over the selected 28-day period, not remaining quota. The displayed Gemini 4 Live token-per-minute peak was about 8.2% of its 65K TPM limit. No RPM or RPD cap was displayed for Gemini 4 Live in this dashboard view.
 
 Operating limitations:
 
@@ -104,7 +114,7 @@ Operating limitations:
 - Customer photo upload for damaged-item claims is not implemented. Aria requests photos and records the handoff, but does not collect or upload the images.
 - The application uses synthetic Aura Skincare data only.
 - Free-tier AI and hosting resources have usage and availability limits.
-- The exact remaining Gemini API quota is project/account-specific. Google's developer forum states that there is no public API, OAuth scope or rate-limit response header for reading remaining quota; check the active project in [Google AI Studio Rate Limits](https://aistudio.google.com/rate-limit?timeRange=last-28-days) and [Usage dashboard](https://aistudio.google.com/).
+- The Rate Limits dashboard was checked directly for the selected project and 28-day range. The figures above are historical peak-usage comparisons; they do not report remaining quota.
 - Render Free can spin down after inactivity; a cold-start delay may occur.
 
 I distinguish observed live behaviour, automated test results and remaining checks rather than presenting unverified behaviour as complete.
