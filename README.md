@@ -433,7 +433,7 @@ I deployed the application using the Render Blueprint in `render.yaml` and a per
 
 **Backend health endpoint:** https://aria-aura-skincare-api.onrender.com/api/health
 
-The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started a real voice call, received the correct shipping-policy response, and confirmed that the transcript appeared. I then confirmed that public calls were saved in call history after ending the calls and refreshing the browser. I opened a saved public call record and inspected its structured fields, transcript and voice settings.
+The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. The interface reported 0.60s average response start and 0.53s for the latest response; these displayed timings are diagnostic values, not an independent latency benchmark.
 
 The Render deployment uses a free web-service plan. Free services can spin down after inactivity, which may cause a cold-start delay. The deployment is publicly accessible, but I cannot claim uninterrupted, always-warm availability on the free plan.
 
@@ -445,10 +445,9 @@ I have not yet completed the following:
 
 - Background-noise tolerance and a clean one-check-in silence test with acoustic echo isolated.
 - Independent customer-finish-to-first-audio latency measurement against the assignment target.
-- Live browser tests for incorrect order IDs and incorrect phone digits.
-- Field-by-field verification of actual saved call-record values.
-- Public deployment and logged-out browser testing.
-- Final verification of the deployed WebSocket voice path, persistent database and remaining free-tier AI quota.
+- A live browser test using an incorrect registered phone suffix; the abbreviated order ID `103` was rejected, while the full ID `ORD103` was accepted.
+- A broader field-by-field audit of saved call-record values across multiple call scenarios; the public order lookup and shipping-policy records have been inspected.
+- Final check of remaining free-tier AI quota before evaluator testing.
 
 Additional limitations:
 
