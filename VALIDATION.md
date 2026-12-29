@@ -4,7 +4,7 @@ Last updated: 29 December 2026
 
 ## 1. Automated and local environment checks
 
-- Backend automated tests: **38 passed**.
+- Backend automated tests: **38 passed** on the updated navigation branch (`pytest tests -q`, 0.33 seconds).
 - Frontend TypeScript check and production build: **passed** after the latest manager-layout update; Vite 8.4.6 transformed 2,244 modules.
 - AudioWorklet JavaScript syntax check: **passed** with no syntax error.
 - Local backend health endpoint: **HTTP 200**; service reported status ok, voice provider configured, and model gemini-4-live.
