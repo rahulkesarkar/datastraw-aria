@@ -4,7 +4,7 @@ I built Aria as a browser-based, real-time AI voice customer-support agent for t
 
 Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. The application opens directly to the Voice Agent, where customers can start a conversation and see the live transcript. A shared left navigation provides the manager Overview, Voice Agent, Manager Dashboard, Call History and Test Orders.
 
-**Project status:** The `separate-customer-manager-pages` branch passed the frontend TypeScript check and production build (Vite 8.4.6; 2,244 modules) and the backend test suite (38 passed) before the latest frontend correction. I confirmed that the voice-first branch is Live on Render and that the public Voice Agent, interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and recorded human handoff work. Manager settings persist after refresh, but I found that Reset did not restore the defaults. I committed a correction that serializes settings writes before reset, removes the redundant top-bar refresh icon and makes the Call History Refresh button reload call records with visible feedback. I confirmed that the Reset action restores defaults and that Call History Refresh reloads records. The latest Overview correction removes the API's ten-record limit and the UI's three-row limit, then makes the full follow-up list scrollable. That newest change still needs a fresh build and Render deployment check. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
+**Project status:** I deployed the voice-first workspace to Render and confirmed that the public Voice Agent works. I verified interruption, silence handling, active-call speed/tone changes, order lookup, cancellation, recorded human handoff, manager Reset and Call History Refresh. I also verified that the Overview API returned 17 follow-up records and that all 17 are accessible in the scrollable Overview panel. The previous recorded local checks were 38 backend tests passed and a Vite production build with 2,244 modules. I updated the dashboard regression test to create 17 follow-up records and expect all 17, but that latest test edit has not yet been executed. I document remaining validation gaps and operating limitations in [VALIDATION.md](VALIDATION.md).
 
 ---
 
@@ -35,7 +35,7 @@ I implemented:
 - Voice responses through the browser speakers.
 - Realtime communication between the browser, backend and Gemini Live.
 
-I tested live speech interruption in Chrome: Aria stopped speaking when I spoke over it and then listened to my follow-up. Automatic silence termination also worked: Aria gave a check-in, later delivered a polite closing and ended the call automatically. The silence transcript contained additional prompts and a customer-transcript entry matching Aria's greeting, so the exact one-check-in sequence and background-noise tolerance still need a clean acoustic-isolation test. The displayed response-start timings are useful diagnostics, but I have not independently measured the assignment's customer-finish-to-first-audio latency target.
+I tested live speech interruption in Chrome: Aria stopped speaking when I spoke over it and then listened to my follow-up. I also confirmed that a silence test produced a check-in, a polite closing and automatic call termination. I have not independently isolated microphone/speaker echo to confirm the exact one-check-in sequence under clean acoustic conditions or tested light background-noise tolerance. The displayed response-start timings are useful diagnostics, but I have not independently measured the assignment's customer-finish-to-first-audio latency target.
 
 ### 2.2 Manager controls
 
@@ -98,8 +98,6 @@ I configured Aria around the mock Aura Skincare policies provided in the assignm
 | Medical questions | Aria does not provide medical advice and should recommend consulting a doctor. |
 
 I implemented policy-aware responses and restrictions against making unsupported claims. I live-tested the COD upper limit, one eligible COD payment method, the delivery timeframe and the opened-product return restriction. For damaged items, Aria stated the 48-hour reporting requirement, requested photos and recorded a human handoff. Actual customer photo upload is not implemented.
-
-Customer photo upload for damaged-item claims is not implemented.
 
 ### 2.5 Call records and history
 
@@ -451,7 +449,7 @@ I deployed the application using the Render Blueprint in `render.yaml` and a per
 
 **Backend health endpoint:** https://aria-aura-skincare-api.onrender.com/api/health
 
-I confirmed that the voice-first workspace branch is Live on Render and that the public Voice Agent works. I also confirmed live interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and recorded human handoff. I confirmed that the Reset and Call History Refresh corrections work. The newest Overview change returns every follow-up record and displays the list in a scrollable panel; verify it after the next Render deployment.
+I confirmed that the voice-first workspace branch is Live on Render and that the public Voice Agent works. I also confirmed live interruption, silence handling, active-call speed/tone changes, order lookup, cancellation, recorded human handoff, manager Reset and Call History Refresh. The public dashboard response returned `needs_follow_up_count: 17` with 17 entries in `calls_needing_follow_up`, and I confirmed that all 17 are visible in the scrollable Overview panel.
 
 The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. The interface reported 0.60s average response start and 0.53s for the latest response; these displayed timings are diagnostic values, not an independent latency benchmark.
 
@@ -468,7 +466,7 @@ The following checks remain outstanding:
 - A live browser test using an incorrect registered phone suffix; the abbreviated order ID `103` was rejected, while the full ID `ORD103` was accepted.
 - A broader field-by-field audit of saved call-record values across multiple call scenarios; the public order lookup and shipping-policy records have been inspected.
 - Final check of remaining free-tier AI quota before evaluator testing.
-- Verify that the Overview follow-up panel displays and allows access to every follow-up record after the latest Render deployment is Live.
+
 
 Additional limitations:
 
