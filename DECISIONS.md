@@ -2,7 +2,7 @@
 
 ## Who uses this and why
 
-I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. Customers use the public voice page at `/`; the support manager uses a separate `/manager` workspace to configure Aria and review customer calls. The customer page does not require a login. The manager route is also directly accessible in this assessment build because manager authentication was not requested in the assignment.
+I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. The application opens at `/` on the Voice Agent, where customers can speak without logging in. A shared left navigation provides Overview (`/overview`), Voice Agent (`/`), Manager Dashboard (`/manager`), Call History (`/history`) and Test Orders (`/orders`). Manager authentication is not included because it was not requested in the assignment.
 
 I selected Option A, the Manager Dashboard, because it helps support managers understand how many calls are handled, how many are resolved, the most common customer reasons and which cases need follow-up.
 
