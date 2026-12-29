@@ -12,7 +12,7 @@ I selected Option A, the Manager Dashboard, because it helps support managers un
 
 2. **Backend-enforced business rules:** I implemented order verification and cancellation through FastAPI. I rejected relying only on prompts or frontend checks because the backend must independently enforce identity verification, explicit cancellation confirmation and Processing status.
 
-3. **Voice-first navigation and persistent records:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I moved every agent configuration control into Manager Dashboard and kept the voice page focused on the call, status, transcript and handoff information. Overview contains the Option A support metrics, while Call History and Test Orders remain separate navigation destinations. All sections use the same backend and database so settings, orders and records remain shared.
+3. **One shared agent and manager workspace:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I kept one shared Aria backend and database for customers and managers rather than creating separate customer/manager backends or a separate agent for each customer. I moved configuration controls into Manager Dashboard and kept the call page focused on the conversation; this keeps settings, orders and call records consistent across the workspace.
 
 ## One AI mistake I caught
 
