@@ -169,7 +169,7 @@ function CustomerApp() {
   return <div className="customer-shell customer-embedded">
     <main className="customer-main">
       <div className="customer-intro">
-        <div><div className="eyebrow">AURA SKINCARE SUPPORT</div><h1>Talk to Aria</h1><p>Start a call and speak naturally in English, Hindi or Hinglish. No customer login is required.</p></div>
+        <div><h1>Talk to Aria</h1></div>
         <StatusPill status={call.status} />
       </div>
 
