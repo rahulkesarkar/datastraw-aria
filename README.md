@@ -4,7 +4,7 @@ I built Aria as a browser-based, real-time AI voice customer-support agent for t
 
 Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. Customers can speak naturally with Aria through their browser, ask questions about orders and company policies, and request eligible order actions. I also built a manager control panel to configure the agent and review customer calls.
 
-**Project status:** The application runs locally and has passed its recorded automated checks. Public deployment and several final functional checks remain pending. I document the completed tests and outstanding work in [VALIDATION.md](VALIDATION.md).
+**Project status:** The application is publicly deployed and has passed local automated checks plus the recorded public Chrome/Incognito voice and persistence checks. Some additional edge-case and acoustic validation remains outstanding. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
 
 ---
 
@@ -138,7 +138,7 @@ I built the dashboard to help support managers understand call volume, resolutio
 
 It converts saved call records into an operational overview so that managers can identify recurring support issues and prioritize unresolved cases.
 
-As observed in the Manager Dashboard during the live browser validation on 29 December 2026, the current synthetic demo workspace showed these figures:
+In the local Manager Dashboard validation workspace on 29 December 2026, the synthetic demo dataset showed these figures (before public deployment; these are not production call metrics):
 
 | Dashboard metric | Test result |
 |---|---:|
@@ -427,23 +427,17 @@ The application uses synthetic Aura Skincare sample orders rather than real cust
 
 ## 12. Deployment status
 
-I included a Render deployment blueprint in `render.yaml` for the FastAPI backend and static frontend.
+I deployed the application using the Render Blueprint in `render.yaml` and a persistent Neon PostgreSQL database in the Singapore region.
 
-**Public deployment has not yet been completed or verified.** The presence of a deployment configuration file does not mean the application is publicly accessible.
+**Public application:** https://aria-aura-skincare-web.onrender.com
 
-Before deployment, I still need to:
+**Backend health endpoint:** https://aria-aura-skincare-api.onrender.com/api/health
 
-1. Configure the Gemini API key as a backend environment variable.
-2. Provision a persistent PostgreSQL database and configure `DATABASE_URL`.
-3. Set the permitted frontend origins in `CORS_ORIGINS`.
-4. Set `VITE_API_BASE_URL` to the deployed backend address during the frontend build.
-5. Deploy both services and verify realtime WebSocket communication.
-6. Test the public application in Chrome without requiring a login.
-7. Confirm that the application remains accessible under the selected free-tier hosting limits.
+The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started a real voice call, received the correct shipping-policy response, and confirmed that the transcript appeared. I then confirmed that public calls were saved in call history after ending the calls and refreshing the browser. I opened a saved public call record and inspected its structured fields, transcript and voice settings.
 
-I have not claimed that the public application is live.
+The Render deployment uses a free web-service plan. Free services can spin down after inactivity, which may cause a cold-start delay. The deployment is publicly accessible, but I cannot claim uninterrupted, always-warm availability on the free plan.
 
----
+The backend receives the Gemini API key and PostgreSQL connection string through Render environment variables. The Gemini key is not placed in frontend code or committed to GitHub.
 
 ## 13. Known limitations and outstanding checks
 
