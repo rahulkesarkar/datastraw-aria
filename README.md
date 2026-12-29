@@ -32,7 +32,7 @@ I implemented:
 - Voice responses through the browser speakers.
 - Realtime communication between the browser, backend and Gemini Live.
 
-I still need to complete final validation of interruption handling, background-noise tolerance, silence handling and response latency.
+I tested live speech interruption in Chrome: Aria stopped speaking when I spoke over it and then listened to my follow-up. Automatic silence termination also worked: Aria gave a check-in, later delivered a polite closing and ended the call automatically. The silence transcript contained additional prompts and a customer-transcript entry matching Aria's greeting, so the exact one-check-in sequence and background-noise tolerance still need a clean acoustic-isolation test. The displayed response-start timings are useful diagnostics, but I have not independently measured the assignment's customer-finish-to-first-audio latency target.
 
 ### 2.2 Manager controls
 
@@ -47,11 +47,9 @@ I built a manager control panel with the following configuration options:
 | Reply length | Short and Detailed |
 | Custom instructions | Manager-defined instructions |
 
-I tested a speaking-speed change from 1.0x to 1.3x, a Friendly-to-Formal tone change during an active call, Aoede and Kore voice previews, Short and Detailed replies, and custom instructions.
+I tested the speaking-speed control and its audible effect, the 0.7x–1.3x range with 1.0x default, tone changes, Aoede and Kore voice previews, language selection, Short and Detailed replies, and custom instructions. I also checked that manager settings persist after refresh and that Reset restores defaults. Voice changes that cannot apply during an active session are identified as taking effect from the next call.
 
-I also implemented policy priority so that custom manager instructions cannot override the brand's core business rules.
-
-I still need to verify every speed setting, all three tones, language-control modes, settings persistence after refresh, Reset Settings and the complete next-call application behaviour.
+I implemented policy priority so that custom manager instructions cannot override the brand's core business rules.
 
 ### 2.3 Order management and backend tools
 
@@ -68,10 +66,12 @@ I implemented three backend tools:
 **Cancellation:** I implemented cancellation restrictions in the backend rather than relying only on the AI prompt. The order must be in Processing status, and the customer must explicitly confirm the cancellation.
 
 I tested:
-- Successful cancellation of an eligible Processing order.
-- Customer confirmation before cancellation.
+- Successful cancellation of an eligible Processing order after explicit customer confirmation.
 - Updated cancellation status visible in a subsequent order lookup.
-- Refusal to cancel an order in Shipped status.
+- Refusal to cancel orders in both Shipped and Out for Delivery statuses, including the permitted option to refuse delivery at the door.
+- Verification using an order ID and the registered phone number's last four digits; an incomplete verification request did not reveal order details.
+- COD rejection above the ₹2,500 limit (₹2,799) and acceptance of a ₹2,000 order with UPI at delivery.
+- Shipping charges, the 3–5 business-day delivery window, and the unopened/unused/original-packaging return restriction.
 
 **Human handoff:** I tested handoff scenarios involving damaged products, unsupported policy questions and customers requesting a human representative.
 
@@ -94,7 +94,7 @@ I configured Aria around the mock Aura Skincare policies provided in the assignm
 | Discounts | Only applicable when added by the manager through custom instructions. |
 | Medical questions | Aria does not provide medical advice and should recommend consulting a doctor. |
 
-I implemented policy-aware responses and restrictions against making unsupported claims. I still need to complete the remaining policy edge-case tests, including COD limits, return eligibility, delivery information and damaged-item requirements.
+I implemented policy-aware responses and restrictions against making unsupported claims. I live-tested the COD upper limit, one eligible COD payment method, the delivery timeframe and the opened-product return restriction. For damaged items, Aria stated the 48-hour reporting requirement, requested photos and recorded a human handoff. Actual customer photo upload is not implemented.
 
 Customer photo upload for damaged-item claims is not implemented.
 
@@ -118,7 +118,7 @@ The call-detail view displays the structured record fields below. I still need t
 - `voice_settings` — speed, tone and reply length
 - `call_summary`
 
-I tested that saved call history remains available after browser refresh and that timestamps are displayed in Indian Standard Time.
+I verified that call history remained available after browser refresh and still contained 83 records after resetting demo orders. The individual call-detail view opens and displays the structured record fields, including verification, resolution, tools, handoff, language, sentiment, voice settings and summary. A field-by-field audit of the saved values from every live scenario is still outstanding. Timestamps are displayed in Indian Standard Time.
 
 ### 2.6 Error handling and testing interface
 
@@ -138,15 +138,15 @@ I built the dashboard to help support managers understand call volume, resolutio
 
 It converts saved call records into an operational overview so that managers can identify recurring support issues and prioritize unresolved cases.
 
-The following figures came from my synthetic test dataset, not actual business activity:
+As observed in the Manager Dashboard during the live browser validation on 29 December 2026, the current synthetic demo workspace showed these figures:
 
 | Dashboard metric | Test result |
 |---|---:|
-| Calls handled | 60 |
-| Resolved calls | 24 |
-| Resolution share | 40% |
-| Calls needing follow-up | 36 |
-| Distinct support reasons | 8 |
+| Calls handled | 83 |
+| Resolved calls | 30 |
+| Resolution share | 36.1% |
+| Calls needing follow-up | 53 |
+| Distinct support reasons | 10 |
 
 ---
 
@@ -449,16 +449,12 @@ I have not claimed that the public application is live.
 
 I have not yet completed the following:
 
-- Full interruption handling and background-noise validation.
-- Silence check-in and polite call termination verification.
-- End-to-end voice response latency measurement.
-- Full speed, tone and language-control verification.
-- Settings persistence and reset verification.
-- Wrong or missing order ID and incorrect phone-digit live tests.
-- Complete COD, return, delivery and damaged-item policy edge-case testing.
-- Verification of every required structured call-record field.
+- Background-noise tolerance and a clean one-check-in silence test with acoustic echo isolated.
+- Independent customer-finish-to-first-audio latency measurement against the assignment target.
+- Live browser tests for incorrect order IDs and incorrect phone digits.
+- Field-by-field verification of actual saved call-record values.
 - Public deployment and logged-out browser testing.
-- Remaining free-tier AI quota verification.
+- Final verification of the deployed WebSocket voice path, persistent database and remaining free-tier AI quota.
 
 Additional limitations:
 
