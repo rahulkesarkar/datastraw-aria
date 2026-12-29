@@ -79,7 +79,7 @@ h1, h2, h3, p { margin-top: 0; }
 .reason-track { height: 7px; overflow: hidden; background: #f0f3f0; border-radius: 9px; }
 .reason-fill { height: 100%; background: #83a88a; border-radius: 9px; }
 .compact-empty { padding: 17px 2px; color: #9aa69e; font-size: 11px; }
-.bottom-grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 16px; }
+.bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .small-count { min-width: 25px; height: 25px; display: grid; place-items: center; color: #54765c; background: #edf5ed; border-radius: 8px; font-size: 10px; font-weight: 700; }
 .followup-row { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 0; background: transparent; border: 0; border-top: 1px solid #f0f3f0; text-align: left; color: #93a097; }
 .followup-row strong, .followup-row span { display: block; }
@@ -321,10 +321,10 @@ input[type=range] { width: 100%; accent-color: #527e5b; margin: 14px 0 5px; curs
 
 .manager-settings-layout {
   display: grid;
-  grid-template-columns: minmax(0, 720px) minmax(220px, 285px);
+  grid-template-columns: minmax(0, 900px);
   align-items: start;
   gap: 16px;
-  max-width: 1050px;
+  max-width: 900px;
 }
 .manager-settings-layout .control-panel {
   display: grid;
