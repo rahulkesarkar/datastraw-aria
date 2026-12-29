@@ -114,8 +114,4 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Manager Dashboard: `/manager`. It contains all manager voice configuration controls, including speed, tone, voice previews, language, reply length, custom instructions and reset.
 - Call History: `/history`. It contains saved calls and their detailed records.
 - Test Orders: `/orders`. It contains the six synthetic sample orders and the reset action required for evaluator testing.
-- All sections share the same left navigation. The Voice Agent polls persisted manager settings and forwards supported changes to an active call; voice selection remains a next-call setting.
-
 NaN
-
-The updated branch is not yet merged or deployed. Do not treat these remaining checks as passed.
