@@ -116,15 +116,6 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Test Orders: `/orders`. It contains the six synthetic sample orders and the reset action required for evaluator testing.
 - All sections share the same left navigation. The Voice Agent polls persisted manager settings and forwards supported changes to an active call; voice selection remains a next-call setting.
 
-**Verified for this UI change:**
-- The frontend TypeScript check and production build passed on the branch after the latest Manager Dashboard spacing correction. Vite 8.4.6 transformed 2,244 modules.
-- I visually reviewed the updated Manager Dashboard and confirmed that the Language selector spacing and overall layout are correct.
-
-**Still pending for this UI change:**
-- Direct navigation and browser refresh on all five routes.
-- Responsive layout verification at desktop and mobile widths.
-- A separate check that the Voice Agent page has no manager configuration or sample-order controls.
-- Changing manager settings while a separate customer call is active.
-- Rechecking the public Render deployment after this branch is promoted. The earlier public-deployment checks in Section 4 apply to the previous combined layout, not this navigation change.
+NaN
 
 The updated branch is not yet merged or deployed. Do not treat these remaining checks as passed.
