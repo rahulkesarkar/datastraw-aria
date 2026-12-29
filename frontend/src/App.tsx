@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, AudioLines, Bot, Check, CheckCircle2,
-  ChevronRight, CircleHelp, Clock3, Headphones, LayoutDashboard, LoaderCircle,
-  MessageSquareText, PhoneCall, Play, RefreshCw, Search, Settings2, ShieldCheck,
+  Activity, ArrowDownRight, ArrowUpRight, AudioLines, Check, CheckCircle2,
+  ChevronRight, Clock3, Headphones, LayoutDashboard, LoaderCircle,
+  MessageSquareText, PhoneCall, Play, RefreshCw, Search, Settings2,
   Sparkles, X,
 } from 'lucide-react'
 import CustomerApp from './CustomerApp'
@@ -325,7 +325,6 @@ function ManagerApp() {
       <nav className="main-nav" aria-label="Main navigation">
         {nav.map(({ id, label, icon: Icon }) => <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => navigate(id)}><Icon size={17} /><span>{label}</span>{id === "history" && calls.length > 0 && <span className="nav-count">{calls.length}</span>}</button>)}
       </nav>
-      <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={17} /><div><strong>Policy protected</strong><span>Brand rules always take priority.</span></div></div><div className="sidebar-version">DATastRAW · ASSESSMENT BUILD</div></div>
     </aside>
 
     <main className="main-area">
@@ -336,7 +335,7 @@ function ManagerApp() {
       {page === "voice" && <CustomerApp />}
 
       {page === "overview" && <section className="page-content">
-        <div className="page-heading"><div><div className="eyebrow">SUPPORT OPERATIONS</div><h1>Good day, Manager</h1><p>Here's what's happening across your Aura Skincare support calls.</p></div><a className="primary-button" href="/"><PhoneCall size={16} /> Open customer page</a></div>
+        <div className="page-heading"><div><div className="eyebrow">SUPPORT OPERATIONS</div><h1>Good day, Manager</h1><p>Here's what's happening across your Aura Skincare support calls.</p></div></div>
         <div className="metrics-grid">
           <MetricCard label="Calls handled" value={dashboard.total_calls} helper="All recorded sessions" icon={PhoneCall} />
           <MetricCard label="Resolved calls" value={dashboard.resolved_calls} helper={`${dashboard.resolved_share_percent.toFixed(1)}% resolution share`} icon={CheckCircle2} trend="up" />
@@ -352,11 +351,11 @@ function ManagerApp() {
           </section>
         </div>
         <div className="bottom-grid"><section className="panel handoff-panel"><div className="panel-heading"><div><h2>Calls needing follow-up</h2><p>Cases that may need a support representative</p></div><span className="small-count">{dashboard.needs_follow_up_count}</span></div>{dashboard.calls_needing_follow_up.length === 0 ? <div className="compact-empty">No outstanding follow-up cases.</div> : dashboard.calls_needing_follow_up.slice(0, 3).map((item) => <button className="followup-row" key={item.call_id} onClick={() => void openCall(item.call_id)}><div><strong>{item.order_id || item.call_id}</strong><span>{item.handoff_details?.reason || item.call_summary}</span></div><ChevronRight size={16} /></button>)}</section>
-          <section className="quick-action-card"><div className="quick-action-icon"><Bot size={21} /></div><div><strong>Ready to assist</strong><p>Aria is configured for English, Hindi and Hinglish customer support.</p><a className="text-button" href="/">Go to customer page <ChevronRight size={15} /></a></div></section></div>
+</div>
       </section>}
 
       {page === "dashboard" && <section className="page-content manager-settings-page">
-        <div className="page-heading"><div><div className="eyebrow">AGENT CONFIGURATION</div><h1>Manager Dashboard</h1><p>Manage the shared voice agent configuration. Changes are saved automatically.</p></div></div>
+        <div className="page-heading"><div><h1>Manager Dashboard</h1><p>Manage the shared voice agent configuration. Changes are saved automatically.</p></div></div>
         <div className="manager-settings-layout">
           <section className="panel control-panel"><div className="panel-heading"><div><h2><Settings2 size={17} /> Manager controls</h2><p>Settings for the shared customer voice agent</p></div><button className="reset-link" onClick={() => void resetSettings()}>Reset</button></div>
             <div className="setting-block speed-setting"><div className="setting-title"><label htmlFor="speed-slider">Speaking speed</label><strong>{settings.speed.toFixed(1)}x</strong></div><input id="speed-slider" type="range" min="0.7" max="1.3" step="0.1" value={settings.speed} onChange={(event) => updateSetting('speed', Number(event.target.value))} /><div className="range-labels"><span>0.7x slower</span><span>1.3x faster</span></div><span className="setting-note">Applies from Aria's next reply during an active call.</span></div>
@@ -367,10 +366,6 @@ function ManagerApp() {
             <label className="field-label custom-field"><span>Custom instructions</span><textarea rows={4} maxLength={1000} value={settings.custom_instructions} onChange={(event) => updateSetting('custom_instructions', event.target.value)} placeholder="Example: Mention this week's 10% offer on orders above ₹999." /><small>Brand policies always take priority over custom instructions.</small></label>
             <div className="settings-saved"><span className="saved-dot" /> Settings save automatically</div>
           </section>
-          <div className="manager-settings-notes">
-            <section className="policy-reminder"><ShieldCheck size={17} /><div><strong>Policy always wins</strong><p>Custom instructions cannot bypass verification, cancellation rules or medical-advice restrictions.</p></div></section>
-            <section className="panel settings-sync-note"><div className="settings-sync-icon"><RefreshCw size={17} /></div><strong>Shared live configuration</strong><p>When a customer call is active, the customer page checks for saved manager changes and applies eligible updates from Aria's next reply. Voice selection takes effect on the next call.</p><a href="/">Open customer page <ChevronRight size={14} /></a></section>
-          </div>
         </div>
       </section>}
 
@@ -380,12 +375,11 @@ function ManagerApp() {
         </section>
       </section>}
 
-      {page === 'orders' && <section className="page-content"><div className="page-heading"><div><div className="eyebrow">DEMO DATA</div><h1>Test orders</h1><p>Reference these sample records when testing verification, tracking and cancellation.</p></div><button className="secondary-button" onClick={() => void resetOrders()}><RefreshCw size={15} /> Reset demo data</button></div>
-        <div className="test-data-note"><CircleHelp size={17} /><span>These are the six synthetic sample orders supplied in the assignment. Phone digits are displayed here only to support evaluator testing.</span></div>
+      {page === 'orders' && <section className="page-content"><div className="page-heading"><div><div className="eyebrow">DEMO DATA</div><h1>Test orders</h1></div><button className="secondary-button" onClick={() => void resetOrders()}><RefreshCw size={15} /> Reset demo data</button></div>
         <section className="panel orders-panel"><div className="panel-heading"><div><h2>Aura Skincare orders</h2><p>{orders.length} original demo records · reset restores the supplied data</p></div><span className="small-count">{orders.length}</span></div><div className="table-wrap"><table className="data-table orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Phone (last 4)</th><th>Item</th><th>Value</th><th>Status</th><th>Delivery details</th></tr></thead><tbody>{orders.map((order) => <tr key={order.order_id}><td><strong>{order.order_id}</strong></td><td>{order.customer}</td><td><span className="phone-digits">{order.phone_last4}</span></td><td>{order.item}</td><td>₹{order.amount_inr.toLocaleString('en-IN')}<small>{order.payment_type}</small></td><td><span className={`order-status ${order.status.toLowerCase().replaceAll(' ', '-')}`}>{order.status}</span></td><td>{order.courier && <strong>{order.courier} {order.tracking_id}</strong>}<small>{order.notes}</small></td></tr>)}</tbody></table></div></section>
       </section>}
 
-      <footer className="page-footer"><span>ARIA · AURA SKINCARE {page === "voice" ? "VOICE AGENT" : "MANAGER WORKSPACE"}</span><span>Demo environment · Synthetic order data only</span></footer>
+      <footer className="page-footer"><span>ARIA · AURA SKINCARE {page === "voice" ? "VOICE AGENT" : "MANAGER WORKSPACE"}</span></footer>
     </main>
 
     {selectedCall && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedCall(null) }}><section className="call-detail-modal" role="dialog" aria-modal="true" aria-labelledby="call-detail-title"><div className="modal-heading"><div><div className="eyebrow">SAVED CONVERSATION</div><h2 id="call-detail-title">{selectedCall.call_id}</h2><p>{formatDate(selectedCall.started_at)} · {formatTime(selectedCall.started_at)}</p></div><button className="icon-button" onClick={() => setSelectedCall(null)} aria-label="Close call details"><X size={18} /></button></div><div className="detail-summary-grid"><div><span>Customer intent</span><strong>{formatIntent(selectedCall.customer_intent)}</strong></div><div><span>Order</span><strong>{selectedCall.order_id ?? '—'}</strong></div><div><span>Verification</span><strong>{selectedCall.customer_verified ? 'Verified' : 'Not verified'}</strong></div><div><span>Resolution</span><strong>{selectedCall.resolution_status}</strong></div><div><span>Language</span><strong>{selectedCall.language}</strong></div><div><span>Sentiment</span><strong>{selectedCall.customer_sentiment}</strong></div><div><span>Human handoff</span><strong>{selectedCall.handed_off_to_human ? 'Yes' : 'No'}</strong></div></div><div className="detail-summary-text"><span>Voice settings</span><p>Speed: {selectedCall.voice_settings.speed != null ? `${selectedCall.voice_settings.speed.toFixed(1)}x` : '—'} · Tone: {selectedCall.voice_settings.tone ?? '—'} · Voice: {selectedCall.voice_settings.voice ?? '—'} · Reply length: {selectedCall.voice_settings.reply_length ?? '—'}</p></div><div className="detail-summary-text"><span>Call summary</span><p>{selectedCall.call_summary}</p></div>{selectedCall.handoff_details && <div className="detail-summary-text"><span>Human handoff</span><p>{selectedCall.handoff_details.customer} · {selectedCall.handoff_details.reason}<br />{selectedCall.handoff_details.summary}</p></div>}<div className="detail-tools"><span>Tools used</span>{selectedCall.tools_used.length ? selectedCall.tools_used.map((tool) => <span key={tool} className="tool-chip"><Check size={13} />{tool}</span>) : <small>None</small>}</div><div className="modal-transcript"><h3>Full transcript</h3>{selectedCall.transcript.length ? selectedCall.transcript.map((entry, index) => <TranscriptBubble key={`${entry.timestamp}-${index}`} entry={entry} />) : <div className="compact-empty">No transcript entries were recorded.</div>}</div></section></div>}
