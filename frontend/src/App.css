@@ -80,6 +80,10 @@ h1, h2, h3, p { margin-top: 0; }
 .reason-fill { height: 100%; background: #83a88a; border-radius: 9px; }
 .compact-empty { padding: 17px 2px; color: #9aa69e; font-size: 11px; }
 .bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.followup-list { max-height: 360px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
+.followup-list::-webkit-scrollbar { width: 6px; }
+.followup-list::-webkit-scrollbar-thumb { background: #d8e2da; border-radius: 8px; }
+.followup-list::-webkit-scrollbar-track { background: #f5f8f5; border-radius: 8px; }
 .small-count { min-width: 25px; height: 25px; display: grid; place-items: center; color: #54765c; background: #edf5ed; border-radius: 8px; font-size: 10px; font-weight: 700; }
 .followup-row { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 0; background: transparent; border: 0; border-top: 1px solid #f0f3f0; text-align: left; color: #93a097; }
 .followup-row strong, .followup-row span { display: block; }
