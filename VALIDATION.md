@@ -103,3 +103,14 @@ Operating limitations:
 - Render Free can spin down after inactivity; a cold-start delay may occur.
 
 I distinguish observed live behaviour, automated test results and remaining checks rather than presenting unverified behaviour as complete.
+
+
+## 7. Separate customer and manager pages — pending validation
+
+The interface split is implemented on branch `separate-customer-manager-pages`:
+
+- Customer voice experience: `/`. It contains call controls, status, live transcript, response timings, handoff information and the assignment's sample-order/reset helper. It does not display manager controls, dashboard metrics or call history.
+- Manager workspace: `/manager`. It contains the Option A dashboard, voice settings, call history and test-order records. It does not open the customer's microphone or start a customer call.
+- Manager settings are stored by the backend. The customer page polls for changes and forwards supported settings to its active voice session. Voice selection remains marked as applying from the next call.
+
+**Not yet verified for this UI change:** the frontend production build, direct navigation to both routes in the deployed environment, visual layout at desktop/mobile widths, and changing manager settings during a separate active customer call. These checks must pass before treating the split-page frontend as deployed and validated.
