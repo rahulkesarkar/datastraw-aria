@@ -4,7 +4,7 @@ I built Aria as a browser-based, real-time AI voice customer-support agent for t
 
 Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. The application opens directly to the Voice Agent, where customers can start a conversation and see the live transcript. A shared left navigation provides the manager Overview, Voice Agent, Manager Dashboard, Call History and Test Orders.
 
-**Project status:** The existing public deployment has passed the earlier local automated checks plus the recorded public Chrome/Incognito voice and persistence checks. The revised voice-first workspace navigation is in the `separate-customer-manager-pages` branch. It requires a fresh frontend build and browser validation before replacing the deployed frontend. Additional edge-case and acoustic validation also remains outstanding. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
+**Project status:** The `separate-customer-manager-pages` branch passes the frontend TypeScript check and production build (Vite 8.4.6; 2,244 modules) and the backend test suite (38 passed). The local backend and frontend health checks returned HTTP 200, and I confirmed that the local application opens on the Voice Agent page. I also visually checked the updated Manager Dashboard layout. Direct-route and refresh checks, desktop/mobile responsive checks, manager-setting changes during an active call, remaining acoustic/performance checks, and post-deployment browser verification are still pending. The public Render deployment has not yet been updated to this branch. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
 
 ---
 
