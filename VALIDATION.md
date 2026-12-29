@@ -72,6 +72,9 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 - I started a public voice call, asked about shipping charges, heard the correct spoken response, and saw the live transcript.
 - I made a second public call and then opened Call History. Both public calls appeared after refreshing the page.
 - I opened the public shipping-policy record and checked its structured call details, voice settings and transcript.
+- I tested public order retrieval in a separate voice call. The abbreviated ID `103` was not found; after supplying the full ID `ORD103` and registered phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing, with a total of ₹850.
+- I inspected the saved public order-lookup call record: `customer_verified` was `true`, `order_id` was `ORD103`, and `tools_used` included `get_order_details`.
+- The public transcript showed 9 messages. The interface reported 0.60s average response start and 0.53s for the latest response; these are UI diagnostics, not an independent end-to-end latency benchmark.
 - The public app is deployed on Render with a persistent Neon PostgreSQL database. The public frontend, backend and database path have therefore passed a basic real-call and persistence check.
 - Render Free services can spin down after inactivity, so a cold start may delay the first request. Public access has been verified, but uninterrupted always-warm availability is not guaranteed on the free plan.
 
