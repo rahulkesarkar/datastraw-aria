@@ -178,7 +178,7 @@ function CustomerApp() {
       <div className="customer-grid">
         <div className="customer-call-column">
           <section className="call-stage panel customer-call-stage">
-            <div className="call-stage-top"><span className="stage-kicker"><span className="live-indicator" /> LIVE VOICE SESSION</span><span className="call-id">{call.callId ?? 'NEW SESSION'}</span></div>
+            <div className="call-stage-top"><span className="call-id">{call.callId ?? 'NEW SESSION'}</span></div>
             <div className={`aria-orb orb-${call.status}`}><div className="orb-inner"><AudioLines size={34} /></div><span className="orb-ring ring-one" /><span className="orb-ring ring-two" /></div>
             <h2>{call.status === 'speaking' ? 'Aria is speaking' : call.status === 'thinking' ? 'Aria is thinking' : call.status === 'listening' ? 'Aria is listening' : call.status === 'connecting' ? 'Connecting to Aria' : call.status === 'ended' ? 'Call completed' : 'Your support assistant'}</h2>
             <p className="stage-subtitle">{call.status === 'speaking' ? 'You can interrupt at any time.' : call.status === 'listening' ? 'Go ahead. Aria is listening to you.' : call.status === 'thinking' ? 'Working on the right answer.' : call.status === 'connecting' ? 'Preparing your voice session.' : 'Click Start Call and allow microphone access to begin.'}</p>
