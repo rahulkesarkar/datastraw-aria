@@ -376,8 +376,9 @@ input[type=range] { width: 100%; accent-color: #527e5b; margin: 14px 0 5px; curs
 .customer-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
 .customer-intro h1 { margin: 7px 0 6px; color: #314838; font: 700 28px Manrope, sans-serif; letter-spacing: -.035em; }
 .customer-intro p { margin: 0; color: #859288; font-size: 11px; line-height: 1.6; }
-.customer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 16px; }
-.customer-call-column { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
+.customer-embedded { min-height: calc(100vh - 66px); }
+.customer-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+.customer-call-column { display: flex; width: 100%; max-width: 980px; min-width: 0; flex-direction: column; gap: 14px; margin: 0 auto; }
 .customer-aside { display: flex; flex-direction: column; gap: 14px; }
 .customer-call-stage { min-height: 350px; }
 .customer-call-stage .aria-orb { margin-top: 22px; }
