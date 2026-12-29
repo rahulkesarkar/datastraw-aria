@@ -12,7 +12,7 @@ I selected Option A, the Manager Dashboard, because it helps support managers un
 
 2. **Backend-enforced business rules:** I implemented order verification and cancellation through FastAPI. I rejected relying only on prompts or frontend checks because the backend must independently enforce identity verification, explicit cancellation confirmation and Processing status.
 
-3. **Separate user pages and persistent records:** I used React and TypeScript with separate customer (`/`) and manager (`/manager`) routes because customers need a simple call interface while managers need configuration, history and dashboard tools. I kept both pages connected to the same backend and database so settings and records are shared. The customer page checks persisted manager settings and forwards supported changes to an active call; voice selection is identified as applying from the next call. I used database-backed records rather than browser-only storage because call history must survive refreshes. I selected Option A, the Manager Dashboard, instead of the other optional features because it makes the required call records useful for support operations.
+3. **Voice-first navigation and persistent records:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I moved every agent configuration control into Manager Dashboard and kept the voice page focused on the call, status, transcript and handoff information. Overview contains the Option A support metrics, while Call History and Test Orders remain separate navigation destinations. All sections use the same backend and database so settings, orders and records remain shared.
 
 ## One AI mistake I caught
 
