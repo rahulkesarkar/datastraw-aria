@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+backend/.venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Recovery and patch files
+*.pre_*
+*.orig
+*.bak
+*.rej
+
+# SQLite database and journal files
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Test outputs
+.coverage
+htmlcov/
