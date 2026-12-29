@@ -104,7 +104,7 @@ I implemented persistent call records and a call-history interface.
 
 The application supports saved conversations, transcripts, timestamps, tool activity and handoff information.
 
-The assignment requires the following structured record fields, which I still need to verify comprehensively:
+The call-detail view displays the structured record fields below. I still need to verify comprehensively that each field is saved correctly during real calls:
 
 - `call_id`
 - `customer_intent`
