@@ -5,7 +5,7 @@ Last updated: 29 December 2026
 ## 1. Automated and local environment checks
 
 - Backend automated tests: **38 passed**.
-- Frontend TypeScript check and production build: **passed**; Vite transformed 2,243 modules.
+- Frontend TypeScript check and production build: **passed** after the latest manager-layout update; Vite 8.4.6 transformed 2,244 modules.
 - AudioWorklet JavaScript syntax check: **passed** with no syntax error.
 - Local backend health endpoint: **HTTP 200**; service reported status ok, voice provider configured, and model gemini-4-live.
 - Local frontend development server: **HTTP 200**.
@@ -105,7 +105,7 @@ Operating limitations:
 I distinguish observed live behaviour, automated test results and remaining checks rather than presenting unverified behaviour as complete.
 
 
-## 7. Voice-first workspace navigation — pending validation
+## 7. Voice-first workspace navigation — validation status
 
 The updated workspace navigation is implemented on branch `separate-customer-manager-pages`:
 
@@ -116,4 +116,15 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Test Orders: `/orders`. It contains the six synthetic sample orders and the reset action required for evaluator testing.
 - All sections share the same left navigation. The Voice Agent polls persisted manager settings and forwards supported changes to an active call; voice selection remains a next-call setting.
 
-**Not yet verified for this UI change:** the frontend production build, direct navigation and browser refresh on all five routes, responsive layout at desktop/mobile widths, absence of manager controls on the Voice Agent page, and changing manager settings during a separate active customer call. These checks must pass before treating the updated workspace as deployed and validated.
+**Verified for this UI change:**
+- The frontend TypeScript check and production build passed on the branch after the latest Manager Dashboard spacing correction. Vite 8.4.6 transformed 2,244 modules.
+- I visually reviewed the updated Manager Dashboard and confirmed that the Language selector spacing and overall layout are correct.
+
+**Still pending for this UI change:**
+- Direct navigation and browser refresh on all five routes.
+- Responsive layout verification at desktop and mobile widths.
+- A separate check that the Voice Agent page has no manager configuration or sample-order controls.
+- Changing manager settings while a separate customer call is active.
+- Rechecking the public Render deployment after this branch is promoted. The earlier public-deployment checks in Section 4 apply to the previous combined layout, not this navigation change.
+
+The updated branch is not yet merged or deployed. Do not treat these remaining checks as passed.
