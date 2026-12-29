@@ -2,7 +2,7 @@
 
 ## Who uses this and why
 
-I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. The support manager uses the control panel to configure Aria and review customer calls.
+I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. The application opens at `/` on the Voice Agent, where customers can speak without logging in. A shared left navigation provides Overview (`/overview`), Voice Agent (`/`), Manager Dashboard (`/manager`), Call History (`/history`) and Test Orders (`/orders`). Manager authentication is not included because it was not requested in the assignment.
 
 I selected Option A, the Manager Dashboard, because it helps support managers understand how many calls are handled, how many are resolved, the most common customer reasons and which cases need follow-up.
 
@@ -12,7 +12,7 @@ I selected Option A, the Manager Dashboard, because it helps support managers un
 
 2. **Backend-enforced business rules:** I implemented order verification and cancellation through FastAPI. I rejected relying only on prompts or frontend checks because the backend must independently enforce identity verification, explicit cancellation confirmation and Processing status.
 
-3. **Persistent call records and Option A:** I used React and TypeScript for the interface and database-backed records for call history, orders and manager settings. I chose the Manager Dashboard instead of the other additional options because it makes the required call records useful for support operations. I avoided browser-only storage because records must survive refreshes.
+3. **One shared agent and manager workspace:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I kept one shared Aria backend and database for customers and managers rather than creating separate customer/manager backends or a separate agent for each customer. I moved configuration controls into Manager Dashboard and kept the call page focused on the conversation; this keeps settings, orders and call records consistent across the workspace.
 
 ## One AI mistake I caught
 

@@ -207,7 +207,6 @@ def dashboard() -> dict[str, Any]:
             select(CallRecord)
             .where(CallRecord.resolution_status.in_(["HANDED_OFF", "UNRESOLVED"]))
             .order_by(desc(CallRecord.started_at))
-            .limit(10)
         ).all()
         return {
             "total_calls": total,

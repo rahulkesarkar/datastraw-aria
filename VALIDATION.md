@@ -1,11 +1,11 @@
 # Validation Status — Aria, Aura Skincare
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 ## 1. Automated and local environment checks
 
-- Backend automated tests: **38 passed**.
-- Frontend TypeScript check and production build: **passed**; Vite transformed 2,243 modules.
+- Previously recorded backend automated test run: **38 passed** (`pytest tests -q`, 0.33 seconds); this run predates the final unbounded-follow-up query and its revised 17-record regression test.
+- Previously recorded frontend TypeScript check and production build: **passed**; Vite 8.4.6 transformed 2,244 modules. Render subsequently reported the updated frontend deployments as Deployed. The latest regression-test edit has not been executed in this environment.
 - AudioWorklet JavaScript syntax check: **passed** with no syntax error.
 - Local backend health endpoint: **HTTP 200**; service reported status ok, voice provider configured, and model gemini-4-live.
 - Local frontend development server: **HTTP 200**.
@@ -36,9 +36,9 @@ Last updated: 29 December 2026
 ### Interruption, silence and voice controls
 
 - During a live response, Aria stopped speaking when the customer interrupted and listened for the follow-up. The transcript captured only part of the interruption phrase, so speech recognition during barge-in was not fully accurate.
-- During a silence test, Aria issued a check-in, later gave a polite closing that it would end the chat, and the call ended automatically without the customer pressing End Call. The transcript also showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. Automatic termination worked; the exact one-check-in sequence still needs a clean test with acoustic echo isolated.
+- I confirmed that a silence test produced a check-in, polite closing and automatic call termination. The transcript in one earlier test showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. A clean isolated test of exactly one check-in, without echo, remains outstanding.
 - The Manager Panel showed the 0.7x–1.3x speaking-speed range with 1.0x default. Audible speed changes were tested earlier.
-- Manager voice-related tests completed earlier included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions, settings persistence after refresh, reset to defaults, and next-call application behaviour for settings that cannot change mid-call.
+- Manager voice-related tests included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions and settings persistence after refresh. I confirmed that active-call speed/tone changes work in the deployed workspace. I also confirmed that Reset restores defaults and the Call History Refresh button reloads records successfully.
 - Background-noise tolerance has not been independently verified.
 - The response-start timing shown in the interface is a diagnostic value. I have not independently measured customer-finish-to-first-audio latency against the assignment's under-2-second target.
 
@@ -75,7 +75,8 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 - I tested public order retrieval in a separate voice call. The abbreviated ID `103` was not found; after supplying the full ID `ORD103` and registered phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing, with a total of ₹850.
 - I inspected the saved public order-lookup call record: `customer_verified` was `true`, `order_id` was `ORD103`, and `tools_used` included `get_order_details`.
 - The public transcript showed 9 messages. The interface reported 0.60s average response start and 0.53s for the latest response; these are UI diagnostics, not an independent end-to-end latency benchmark.
-- The public app is deployed on Render with a persistent Neon PostgreSQL database. The public frontend, backend and database path have therefore passed a basic real-call and persistence check.
+- The public app is deployed on Render with a persistent Neon PostgreSQL database. I confirmed that the updated Voice Agent deployment is Live and works. I also confirmed that interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and human handoff work, and that the handoff is recorded.
+- I confirmed that Reset restores the defaults and that Call History Refresh reloads call records and displays its result message.
 - Render Free services can spin down after inactivity, so a cold start may delay the first request. Public access has been verified, but uninterrupted always-warm availability is not guaranteed on the free plan.
 
 ## 5. Error handling previously tested
@@ -86,13 +87,11 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 
 ## 6. Remaining checks and limitations
 
-1. Test background-noise tolerance in a controlled environment without suppressing normal customer speech.
-2. Repeat the silence test with speaker echo isolated and verify exactly one check-in before the closing message.
-3. Independently measure customer-finish-to-first-audio latency in Chrome against the assignment target.
-4. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
-5. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
-6. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
-7. The application has not been load-tested for 50 simultaneous calls.
+1. Test light background-noise tolerance in a controlled environment without suppressing normal customer speech.
+2. Independently measure customer-finish-to-first-audio latency in Chrome against the assignment target; the visible response-start timing is diagnostic, not an independent end-to-end measurement.
+3. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
+4. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
+5. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
 
 Operating limitations:
 
@@ -103,3 +102,36 @@ Operating limitations:
 - Render Free can spin down after inactivity; a cold-start delay may occur.
 
 I distinguish observed live behaviour, automated test results and remaining checks rather than presenting unverified behaviour as complete.
+
+
+## 7. Voice-first workspace navigation — validation status
+
+The updated workspace navigation is implemented on branch `separate-customer-manager-pages` and is deployed to the public Render service:
+
+- Voice Agent: `/` — default opening page for the customer call experience.
+- Overview: `/overview` — Option A support-operations metrics.
+- Manager Dashboard: `/manager` — speaking speed, tone, voice previews, language, reply length, custom instructions and reset.
+- Call History: `/history` — saved calls and detailed records.
+- Test Orders: `/orders` — the six synthetic sample orders and reset action.
+
+**Live deployment checks I confirmed:**
+- Render deployment status is Live and the Voice Agent works.
+- Interruption, silence handling, and speaking-speed/tone changes during an active call work.
+- Order lookup, cancellation and human handoff work.
+- Human handoff details are recorded.
+- Manager settings remain saved after refresh.
+
+**UI corrections confirmed in the deployed version:**
+- Reset restores the default voice settings.
+- The redundant refresh icon beside the AM avatar has been removed.
+- The written Refresh button on Call History reloads call records and reports the result.
+
+**Overview follow-up list — deployed and verified:**
+- The dashboard API no longer caps follow-up records at ten.
+- The frontend no longer limits the rendered list to three rows.
+- The public dashboard response returned `needs_follow_up_count: 17` and 17 entries in `calls_needing_follow_up`.
+- I confirmed that all 17 records are visible and accessible in the scrollable Overview panel; each row opens its saved call details.
+
+**Regression-test update:** I changed the dashboard test to create 17 follow-up records and assert that all 17 are returned. The previous recorded suite had 38 passing tests, but the suite has not been run again after this last test edit. Render's frontend and backend deployments were Live, and I confirmed the deployed 17-record result.
+
+Separate mobile-layout testing and exhaustive direct-route testing are not assignment requirements. Remaining limitations and checks are listed above.
