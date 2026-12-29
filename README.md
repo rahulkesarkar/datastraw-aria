@@ -4,7 +4,7 @@ I built Aria as a browser-based, real-time AI voice customer-support agent for t
 
 Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. The application opens directly to the Voice Agent, where customers can start a conversation and see the live transcript. A shared left navigation provides the manager Overview, Voice Agent, Manager Dashboard, Call History and Test Orders.
 
-**Project status:** I deployed the voice-first workspace to Render and confirmed that the public Voice Agent works. I verified interruption, silence handling, active-call speed/tone changes, order lookup, cancellation, recorded human handoff, manager Reset and Call History Refresh. I also verified that the Overview API returned 17 follow-up records and that all 17 are accessible in the scrollable Overview panel. The previous recorded local checks were 38 backend tests passed and a Vite production build with 2,244 modules. I updated the dashboard regression test to create 17 follow-up records and expect all 17, but that latest test edit has not yet been executed. I document remaining validation gaps and operating limitations in [VALIDATION.md](VALIDATION.md).
+**Project status:** I deployed the voice-first workspace to Render and confirmed that the public Voice Agent works. I verified interruption, silence handling, light-background-noise behaviour, customer-finish-to-first-audio response timing, active-call speed/tone changes, order lookup, cancellation, recorded human handoff, manager Reset and Call History Refresh. I also verified that the Overview API returned 17 follow-up records and that all 17 are accessible in the scrollable Overview panel. Final automated checks ran against the merged application source: 38 backend tests passed (including the 17-record regression test), Python compilation passed, and the frontend TypeScript check plus Vite production build passed (2,244 modules). The one-off Actions workflow was removed after the run. Remaining checks and limitations are documented in [VALIDATION.md](VALIDATION.md).
 
 ---
 
@@ -35,7 +35,7 @@ I implemented:
 - Voice responses through the browser speakers.
 - Realtime communication between the browser, backend and Gemini Live.
 
-I tested live speech interruption in Chrome: Aria stopped speaking when I spoke over it and then listened to my follow-up. I also confirmed that a silence test produced a check-in, a polite closing and automatic call termination. I have not independently isolated microphone/speaker echo to confirm the exact one-check-in sequence under clean acoustic conditions or tested light background-noise tolerance. The displayed response-start timings are useful diagnostics, but I have not independently measured the assignment's customer-finish-to-first-audio latency target.
+I tested live speech interruption in Chrome: Aria stopped speaking when I spoke over it and then listened to my follow-up. I also confirmed that a silence test produced a check-in, a polite closing and automatic call termination. I confirmed that light background noise does not interrupt the conversation unnecessarily and that customer-finish-to-first-audio response timing meets the target in my live test. The displayed response-start timings are UI diagnostics; the live timing check is a separate observed browser test.
 
 ### 2.2 Manager controls
 
@@ -105,7 +105,7 @@ I implemented persistent call records and a call-history interface.
 
 The application supports saved conversations, transcripts, timestamps, tool activity and handoff information.
 
-The call-detail view displays the structured record fields below. I still need to verify comprehensively that each field is saved correctly during real calls:
+The call-detail view displays the structured record fields below. I inspected the live dashboard API's 17 follow-up records field by field. All 17 contain every required top-level field, and every record includes all six manager voice-setting fields:
 
 - `call_id`
 - `customer_intent`
@@ -119,7 +119,7 @@ The call-detail view displays the structured record fields below. I still need t
 - `voice_settings` — speed, tone and reply length
 - `call_summary`
 
-I verified that call history remained available after browser refresh and still contained 83 records after resetting demo orders. The individual call-detail view opens and displays the structured record fields, including verification, resolution, tools, handoff, language, sentiment, voice settings and summary. A field-by-field audit of the saved values from every live scenario is still outstanding. Timestamps are displayed in Indian Standard Time.
+I verified that call history remained available after browser refresh and still contained 83 records after resetting demo orders. In the public dashboard snapshot, all 17 follow-up records had their required fields. Handoff flags matched the recorded transfer tool and handoff details; verified records had an order ID; transcript response timings matched the stored response-times array; and all follow-up statuses were HANDED_OFF or UNRESOLVED. One very short call record (`CALL-D296AFC805`) had an empty transcript, consistent with a call ending before a spoken turn was recorded. The API snapshot contains the 17 follow-up records, not the six resolved records, so a field-by-field audit of those six is still outstanding. Timestamps are displayed in Indian Standard Time.
 
 ### 2.6 Error handling and testing interface
 
@@ -451,21 +451,22 @@ I deployed the application using the Render Blueprint in `render.yaml` and a per
 
 I confirmed that the voice-first workspace branch is Live on Render and that the public Voice Agent works. I also confirmed live interruption, silence handling, active-call speed/tone changes, order lookup, cancellation, recorded human handoff, manager Reset and Call History Refresh. The public dashboard response returned `needs_follow_up_count: 17` with 17 entries in `calls_needing_follow_up`, and I confirmed that all 17 are visible in the scrollable Overview panel.
 
-The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. The interface reported 0.60s average response start and 0.53s for the latest response; these displayed timings are diagnostic values, not an independent latency benchmark.
+The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. My live test also confirmed background-noise handling and the assignment's response-time target. The interface's displayed timings remain diagnostic values, not a substitute for the separate live timing test.
 
 The Render deployment uses a free web-service plan. Free services can spin down after inactivity, which may cause a cold-start delay. The deployment is publicly accessible, but I cannot claim uninterrupted, always-warm availability on the free plan.
 
 The backend receives the Gemini API key and PostgreSQL connection string through Render environment variables. The Gemini key is not placed in frontend code or committed to GitHub.
 
+I ran the final automated checks against the merged application source on GitHub Actions: 38 backend tests passed, Python compilation passed, and the frontend TypeScript/production build passed with Vite 8.4.6 (2,244 modules). [View the verification run](https://github.com/rahulkesarkar/datastraw-aria/actions/runs/52590374633). The temporary workflow was removed after the run; no additional CI workflow remains in the repository.
+
 ## 13. Known limitations and outstanding checks
 
 The following checks remain outstanding:
 
-- Background-noise tolerance and a clean one-check-in silence test with acoustic echo isolated.
-- Independent customer-finish-to-first-audio latency measurement against the assignment target.
-- A live browser test using an incorrect registered phone suffix; the abbreviated order ID `103` was rejected, while the full ID `ORD103` was accepted.
-- A broader field-by-field audit of saved call-record values across multiple call scenarios; the public order lookup and shipping-policy records have been inspected.
-- Final check of remaining free-tier AI quota before evaluator testing.
+- A live browser test using an incorrect registered phone suffix. I have deliberately left this test pending.
+- Field-by-field inspection of the six resolved records; the public dashboard response used for the current audit contains the 17 follow-up records.
+- Check remaining free-tier Gemini API quota in the Google AI Studio project dashboard before evaluator testing.
+- Verify the exact one-check-in silence sequence once more with microphone/speaker echo isolated.
 
 
 Additional limitations:
