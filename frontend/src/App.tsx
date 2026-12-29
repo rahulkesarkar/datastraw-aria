@@ -328,7 +328,7 @@ function ManagerApp() {
     </aside>
 
     <main className="main-area">
-      <header className="topbar">{page === "voice" && <div className="breadcrumb">Aura Skincare <ChevronRight size={14} /> <strong>{nav.find((item) => item.id === page)?.label}</strong></div>}<div className="topbar-right">{(page === "voice" || page === "overview") && <span className="environment-chip"><span /> {page === "voice" ? "VOICE AGENT" : "MANAGER WORKSPACE"}</span>}{page !== "voice" && <><button className="icon-button" aria-label="Refresh data" onClick={() => void refreshData()} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={17} /> : <RefreshCw size={17} />}</button><div className="avatar">AM</div></>}</div></header>
+      {page !== "voice" && <header className="topbar"><div className="topbar-right"><button className="icon-button" aria-label="Refresh data" onClick={() => void refreshData()} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={17} /> : <RefreshCw size={17} />}</button><div className="avatar">AM</div></div></header>}
 
       {notice && <div className={`notice notice-${notice.kind}`} role="status"><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label="Dismiss message"><X size={15} /></button></div>}
 
