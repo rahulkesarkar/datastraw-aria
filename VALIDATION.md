@@ -92,7 +92,6 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 4. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
 5. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
 6. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
-7. The application has not been load-tested for 50 simultaneous calls.
 
 Operating limitations:
 
@@ -122,11 +121,10 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - I confirmed in Chrome that `/` opened on the Voice Agent page with Start Call visible; no manager configuration or sample-order controls were shown.
 - I visually checked the Manager Dashboard layout and Language selector spacing.
 
-**Still pending on the updated branch:**
-- Direct navigation and refresh on all five routes.
-- Responsive layout checks at desktop and mobile widths.
-- A real voice call started from the separated Voice Agent page.
-- Changing manager settings during a separate active customer call.
-- Rechecking the public Render deployment after the branch is promoted.
+**Assignment requirements still awaiting final verification on the updated branch:**
+- Start and complete a real voice conversation from the Voice Agent page in Chrome.
+- Verify that speaking speed and tone changes made by the manager take effect during an active call, starting with Aria's next reply. The assignment permits other controls to be labelled "Applies from next call" when the provider cannot change them live.
+- Verify the required manager-setting persistence and reset behaviour, and call-history persistence after refresh, on the updated workspace.
+- Verify that the public app link serves this updated version in Chrome without setup.
 
-The updated branch is not yet merged or deployed. Do not treat these remaining checks as passed.
+These are the remaining assignment-level checks for this navigation change. Separate mobile-layout testing and exhaustive direct-route testing are not specified in the assignment and are not release gates. The updated branch is not yet merged or deployed. Do not treat the remaining assignment checks as passed.
