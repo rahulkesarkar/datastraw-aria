@@ -2,9 +2,9 @@
 
 I built Aria as a browser-based, real-time AI voice customer-support agent for the Datastraw AI + Tech Intern hiring assignment.
 
-Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. Customers use a dedicated browser page to speak with Aria, ask questions about orders and company policies, and request eligible order actions. Support managers use a separate workspace to configure the agent, review call history and monitor support activity.
+Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. The application opens directly to the Voice Agent, where customers can start a conversation and see the live transcript. A shared left navigation provides the manager Overview, Voice Agent, Manager Dashboard, Call History and Test Orders.
 
-**Project status:** The existing public deployment has passed local automated checks plus the recorded public Chrome/Incognito voice and persistence checks. The separate customer/manager page change is in the `separate-customer-manager-pages` branch and still requires a frontend build and fresh public-browser validation before replacing the deployed frontend. Some additional edge-case and acoustic validation remains outstanding. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
+**Project status:** The existing public deployment has passed the earlier local automated checks plus the recorded public Chrome/Incognito voice and persistence checks. The revised voice-first workspace navigation is in the `separate-customer-manager-pages` branch. It requires a fresh frontend build and browser validation before replacing the deployed frontend. Additional edge-case and acoustic validation also remains outstanding. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
 
 ---
 
@@ -12,10 +12,13 @@ Aria acts as a customer-support assistant for the mock skincare brand Aura Skinc
 
 I designed Aria for two types of users:
 
-- **Customer page (`/`):** Start and end a browser voice call, see the live transcript and response timings, and use the assignment's sample-order testing helper. Customers do not need an account.
-- **Manager workspace (`/manager`):** Configure voice settings, review persistent call history and inspect the Option A Manager Dashboard.
+- **Voice Agent (`/`):** The default landing page. It contains the Start Call and End Call actions, call status, live transcript, response timings, errors and handoff information. It does not display manager configuration controls.
+- **Overview (`/overview`):** The Option A support-operations overview, showing calls handled, resolution share, top contact reasons and cases needing follow-up.
+- **Manager Dashboard (`/manager`):** All voice configuration controls: speaking speed, tone, voice and previews, language, reply length, custom instructions and reset.
+- **Call History (`/history`):** Persistent call records and full conversation details.
+- **Test Orders (`/orders`):** The six assignment sample orders and the Reset demo data action.
 
-The two experiences are separate pages in the same React application. The manager route is directly accessible in this assessment build because the assignment does not require a manager account or login flow. The customer page does not display manager controls. The application uses the browser microphone and speakers and does not require telephony integration. For order verification, Aria asks for the order ID and the last four digits of the registered phone number.
+All five sections use the same left navigation and shared backend. Customers can start with the Voice Agent without logging in; manager authentication is not included because it was not requested in the assessment. The application uses the browser microphone and speakers and does not require telephony integration. For order verification, Aria asks for the order ID and the last four digits of the registered phone number.
 
 ## 2. Features I implemented
 
@@ -36,7 +39,7 @@ I tested live speech interruption in Chrome: Aria stopped speaking when I spoke 
 
 ### 2.2 Manager controls
 
-I built the manager control panel as a separate page at `/manager`, with the following configuration options:
+I placed the manager control panel in the Manager Dashboard section at `/manager`, with the following configuration options:
 
 | Control | Configuration |
 |---|---|
@@ -171,13 +174,13 @@ These are fictional demonstration records, not real customer data.
 
 I designed Aria around five main components: the browser experience, FastAPI backend, Gemini Live AI, backend tools, and database.
 
-The customer uses the browser page at `/` to speak with Aria. The manager uses the separate `/manager` page to configure the shared agent, inspect call history and view dashboard metrics. Both pages use the same React frontend and FastAPI backend; the backend stores shared settings, orders and call records. The customer page polls the saved settings and forwards changes to its active voice session so the manager can adjust supported controls without placing those controls in the customer interface.
+The application opens at `/` on the Voice Agent. The shared left navigation routes to Overview (`/overview`), Manager Dashboard (`/manager`), Call History (`/history`) and Test Orders (`/orders`). The Voice Agent contains no manager configuration controls. The Manager Dashboard writes settings to the shared backend; the Voice Agent polls those persisted settings and forwards supported changes to its active voice session.
 
 ```mermaid
 flowchart TB
-    A["CUSTOMER PAGE /<br/>Chrome Browser<br/>Voice Call · Transcript · Test Helper"]
-    G["MANAGER PAGE /manager<br/>Chrome Browser<br/>Voice Settings · Call History · Dashboard"]
-    B["FRONTEND<br/>React + TypeScript<br/>Separate Customer and Manager Routes"]
+    A["VOICE AGENT /<br/>Chrome Browser<br/>Voice Call · Transcript · Handoff"]
+    G["MANAGER WORKSPACE<br/>Overview · Manager Dashboard<br/>Call History · Test Orders"]
+    B["FRONTEND<br/>React + TypeScript<br/>Shared Navigation and Page Routes"]
     C["BACKEND — FASTAPI<br/>WebSocket · REST API<br/>Conversation Management · Policy Rules"]
     D["GEMINI LIVE API<br/>Realtime Voice AI<br/>English · Hindi · Hinglish"]
     E["BACKEND TOOLS<br/>Order Verification<br/>Order Cancellation<br/>Human Handoff"]
@@ -185,8 +188,8 @@ flowchart TB
 
     A --> B
     G --> B
-    B <-->|"Customer Audio · Call Events"| C
-    G <-->|"Manager Settings · Dashboard · History"| C
+    B <-->|"Voice Audio · Call Events"| C
+    G <-->|"Manager Settings · Metrics · Records · Test Orders"| C
     C <-->|"Realtime Audio · AI Responses · Tool Requests"| D
     C <-->|"Execute Tools · Return Results"| E
     E <-->|"Read and Update Data"| F
@@ -335,19 +338,20 @@ npm run dev -- --host 127.0.0.1
 
 For local development, I leave `VITE_API_BASE_URL` blank because the Vite development proxy handles backend requests.
 
-Open the customer page in Chrome:
+Open the application in Chrome. It starts on the Voice Agent:
 
 ```text
 http://127.0.0.1:5173/
 ```
 
-Open the separate manager workspace at:
+Use the left navigation to open:
 
-```text
-http://127.0.0.1:5173/manager
-```
+- Overview: `http://127.0.0.1:5173/overview`
+- Manager Dashboard: `http://127.0.0.1:5173/manager`
+- Call History: `http://127.0.0.1:5173/history`
+- Test Orders: `http://127.0.0.1:5173/orders`
 
-Allow microphone access on the customer page when prompted. No customer login is required.
+Allow microphone access on the Voice Agent when prompted. No customer login is required.
 
 ---
 
@@ -435,13 +439,19 @@ The application uses synthetic Aura Skincare sample orders rather than real cust
 
 I deployed the application using the Render Blueprint in `render.yaml` and a persistent Neon PostgreSQL database in the Singapore region.
 
-**Customer page:** https://aria-aura-skincare-web.onrender.com/
+**Voice Agent:** https://aria-aura-skincare-web.onrender.com/
 
-**Manager workspace (after the split-page frontend is deployed):** https://aria-aura-skincare-web.onrender.com/manager
+**Overview:** https://aria-aura-skincare-web.onrender.com/overview
+
+**Manager Dashboard:** https://aria-aura-skincare-web.onrender.com/manager
+
+**Call History:** https://aria-aura-skincare-web.onrender.com/history
+
+**Test Orders:** https://aria-aura-skincare-web.onrender.com/orders
 
 **Backend health endpoint:** https://aria-aura-skincare-api.onrender.com/api/health
 
-The previous public deployment was tested before the UI separation change. After the split-page branch is built and promoted, both the customer root route and `/manager` route must be reopened in Chrome Incognito and checked separately.
+The previous public deployment was tested before the voice-first navigation change. After the updated branch is built and promoted, all five application routes must be reopened in Chrome Incognito and checked separately.
 
 The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. The interface reported 0.60s average response start and 0.53s for the latest response; these displayed timings are diagnostic values, not an independent latency benchmark.
 
