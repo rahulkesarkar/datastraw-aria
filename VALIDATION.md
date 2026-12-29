@@ -115,7 +115,7 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Call History: `/history` — saved calls and detailed records.
 - Test Orders: `/orders` — the six synthetic sample orders and reset action.
 
-**Confirmed by the candidate on the live deployment:**
+**Live deployment checks I confirmed:**
 - Render deployment status is Live and the Voice Agent works.
 - Interruption, silence handling, and speaking-speed/tone changes during an active call work.
 - Order lookup, cancellation and human handoff work.
