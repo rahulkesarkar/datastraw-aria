@@ -50,7 +50,7 @@ I placed the manager control panel in the Manager Dashboard section at `/manager
 | Reply length | Short and Detailed |
 | Custom instructions | Manager-defined instructions |
 
-I tested the speaking-speed control and its audible effect, the 0.7x–1.3x range with 1.0x default, tone changes, Aoede and Kore voice previews, language selection, Short and Detailed replies, and custom instructions. Manager settings persist after refresh. In a later public check, I found that Reset left modified settings unchanged. In the latest frontend commit, I made settings writes serial and made Reset wait for any in-flight save before requesting the server defaults; this correction awaits post-deployment verification. Voice changes that cannot apply during an active session are identified as taking effect from the next call.
+I tested the speaking-speed control and its audible effect, the 0.7x–1.3x range with 1.0x default, tone changes, Aoede and Kore voice previews, language selection, Short and Detailed replies, and custom instructions. Manager settings persist after refresh, and I confirmed that Reset restores the defaults. I also confirmed that the Call History Refresh button reloads records and displays feedback. Voice changes that cannot apply during an active session are identified as taking effect from the next call.
 
 I implemented policy priority so that custom manager instructions cannot override the brand's core business rules. While a customer call is active on the customer page, that page checks the persisted manager settings and forwards eligible changes to the active voice session. Speed and prompt settings apply from the next reply; voice selection is labelled as applying from the next call.
 
