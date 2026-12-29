@@ -4,7 +4,7 @@ I built Aria as a browser-based, real-time AI voice customer-support agent for t
 
 Aria acts as a customer-support assistant for the mock skincare brand Aura Skincare. The application opens directly to the Voice Agent, where customers can start a conversation and see the live transcript. A shared left navigation provides the manager Overview, Voice Agent, Manager Dashboard, Call History and Test Orders.
 
-**Project status:** The `separate-customer-manager-pages` branch passes the frontend TypeScript check and production build (Vite 8.4.6; 2,244 modules) and the backend test suite (38 passed). The local backend and frontend health checks returned HTTP 200, and I confirmed that the local application opens on the Voice Agent page. I also visually checked the updated Manager Dashboard layout. Direct-route and refresh checks, desktop/mobile responsive checks, manager-setting changes during an active call, remaining acoustic/performance checks, and post-deployment browser verification are still pending. The public Render deployment has not yet been updated to this branch. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
+**Project status:** The `separate-customer-manager-pages` branch passed the frontend TypeScript check and production build (Vite 8.4.6; 2,244 modules) and the backend test suite (38 passed) before the latest frontend correction. The candidate confirmed that the voice-first branch is Live on Render and reported that the public Voice Agent, interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and recorded human handoff work. Manager settings persist after refresh, but Reset was reported not to restore the defaults. I committed a correction that serializes settings writes before reset, removes the redundant top-bar refresh icon and makes the Call History Refresh button reload call records with visible feedback. The latest frontend commit still requires a successful Render redeployment and retest. I document observed results and limitations in [VALIDATION.md](VALIDATION.md).
 
 ---
 
@@ -50,7 +50,7 @@ I placed the manager control panel in the Manager Dashboard section at `/manager
 | Reply length | Short and Detailed |
 | Custom instructions | Manager-defined instructions |
 
-I tested the speaking-speed control and its audible effect, the 0.7x–1.3x range with 1.0x default, tone changes, Aoede and Kore voice previews, language selection, Short and Detailed replies, and custom instructions. I also checked that manager settings persist after refresh and that Reset restores defaults. Voice changes that cannot apply during an active session are identified as taking effect from the next call.
+I tested the speaking-speed control and its audible effect, the 0.7x–1.3x range with 1.0x default, tone changes, Aoede and Kore voice previews, language selection, Short and Detailed replies, and custom instructions. Manager settings persist after refresh. A later public check found that Reset left modified settings unchanged. In the latest frontend commit, I made settings writes serial and made Reset wait for any in-flight save before requesting the server defaults; this correction awaits post-deployment verification. Voice changes that cannot apply during an active session are identified as taking effect from the next call.
 
 I implemented policy priority so that custom manager instructions cannot override the brand's core business rules. While a customer call is active on the customer page, that page checks the persisted manager settings and forwards eligible changes to the active voice session. Speed and prompt settings apply from the next reply; voice selection is labelled as applying from the next call.
 
@@ -451,7 +451,7 @@ I deployed the application using the Render Blueprint in `render.yaml` and a per
 
 **Backend health endpoint:** https://aria-aura-skincare-api.onrender.com/api/health
 
-The previous public deployment was tested before the voice-first navigation change. After the updated branch is built and promoted, all five application routes must be reopened in Chrome Incognito and checked separately.
+The candidate confirmed that the voice-first workspace branch is Live on Render and that the public Voice Agent works. The candidate also confirmed live interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and recorded human handoff. The latest frontend commit contains the Reset sequencing correction and Call History refresh changes; those changes still need verification after Render completes the new deployment.
 
 The backend health endpoint returned HTTP 200 and reported that the voice provider was configured. I opened the public frontend in Chrome Incognito without signing in, started real voice calls, received the correct shipping-policy response, and confirmed that transcripts appeared. Public calls remained in Call History after refreshing the browser. I inspected a saved public shipping-policy record and checked its structured fields, transcript and voice settings. I also tested public order retrieval: the abbreviated ID `103` was not found; after supplying `ORD103` and phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing for ₹850. I inspected that order-lookup record and confirmed `customer_verified: true`, `order_id: ORD103`, and `get_order_details` in `tools_used`. The interface reported 0.60s average response start and 0.53s for the latest response; these displayed timings are diagnostic values, not an independent latency benchmark.
 
@@ -461,13 +461,14 @@ The backend receives the Gemini API key and PostgreSQL connection string through
 
 ## 13. Known limitations and outstanding checks
 
-I have not yet completed the following:
+The following checks remain outstanding:
 
 - Background-noise tolerance and a clean one-check-in silence test with acoustic echo isolated.
 - Independent customer-finish-to-first-audio latency measurement against the assignment target.
 - A live browser test using an incorrect registered phone suffix; the abbreviated order ID `103` was rejected, while the full ID `ORD103` was accepted.
 - A broader field-by-field audit of saved call-record values across multiple call scenarios; the public order lookup and shipping-policy records have been inspected.
 - Final check of remaining free-tier AI quota before evaluator testing.
+- Verify the latest Reset and Call History Refresh corrections after the new Render deployment is Live.
 
 Additional limitations:
 
