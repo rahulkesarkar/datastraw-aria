@@ -114,4 +114,19 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - Manager Dashboard: `/manager`. It contains all manager voice configuration controls, including speed, tone, voice previews, language, reply length, custom instructions and reset.
 - Call History: `/history`. It contains saved calls and their detailed records.
 - Test Orders: `/orders`. It contains the six synthetic sample orders and the reset action required for evaluator testing.
-NaN
+
+**Verified on the updated branch:**
+- Frontend TypeScript check and production build passed (Vite 8.4.6; 2,244 modules transformed).
+- Backend test suite passed: 38 tests.
+- Local backend and frontend health endpoints returned HTTP 200.
+- I confirmed in Chrome that `/` opened on the Voice Agent page with Start Call visible; no manager configuration or sample-order controls were shown.
+- I visually checked the Manager Dashboard layout and Language selector spacing.
+
+**Still pending on the updated branch:**
+- Direct navigation and refresh on all five routes.
+- Responsive layout checks at desktop and mobile widths.
+- A real voice call started from the separated Voice Agent page.
+- Changing manager settings during a separate active customer call.
+- Rechecking the public Render deployment after the branch is promoted.
+
+The updated branch is not yet merged or deployed. Do not treat these remaining checks as passed.
