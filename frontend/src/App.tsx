@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, AudioLines, Bot, Check, CheckCircle2,
-  ChevronRight, CircleHelp, Clock3, LayoutDashboard, LoaderCircle,
+  ChevronRight, CircleHelp, Clock3, Headphones, LayoutDashboard, LoaderCircle,
   MessageSquareText, PhoneCall, Play, RefreshCw, Search, Settings2, ShieldCheck,
   Sparkles, X,
 } from 'lucide-react'
@@ -9,8 +9,25 @@ import CustomerApp from './CustomerApp'
 import type { CallRecord, DashboardData, ManagerSettings, Order, TranscriptEntry } from './types'
 import './App.css'
 
-type Page = 'overview' | 'settings' | 'history' | 'orders'
-type Notice = { kind: 'success' | 'error' | 'info'; text: string } | null
+type Page = "overview" | "voice" | "dashboard" | "history" | "orders"
+type Notice = { kind: "success" | "error" | "info"; text: string } | null
+
+const PAGE_PATHS: Record<Page, string> = {
+  overview: "/overview",
+  voice: "/",
+  dashboard: "/manager",
+  history: "/history",
+  orders: "/orders",
+}
+
+function pageFromPath(pathname: string): Page {
+  const path = pathname.replace(/\/+$/, "") || "/"
+  if (path === "/overview") return "overview"
+  if (path === "/manager" || path === "/dashboard") return "dashboard"
+  if (path === "/history") return "history"
+  if (path === "/orders") return "orders"
+  return "voice"
+}
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 const DEFAULT_SETTINGS: ManagerSettings = {
@@ -121,7 +138,7 @@ function TranscriptBubble({ entry }: { entry: TranscriptEntry }) {
 }
 
 function ManagerApp() {
-  const [page, setPage] = useState<Page>('overview')
+  const [page, setPage] = useState<Page>(() => pageFromPath(window.location.pathname))
   const [settings, setSettings] = useState<ManagerSettings>(DEFAULT_SETTINGS)
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   const [orders, setOrders] = useState<Order[]>([])
@@ -136,6 +153,22 @@ function ManagerApp() {
   const [historyQuery, setHistoryQuery] = useState('')
   const saveTimer = useRef<number | null>(null)
   const previewAudio = useRef<HTMLAudioElement | null>(null)
+
+  const navigate = (nextPage: Page) => {
+    const destination = PAGE_PATHS[nextPage]
+    if (window.location.pathname !== destination) window.history.pushState({}, "", destination)
+    setPage(nextPage)
+    setSelectedCall(null)
+  }
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPage(pageFromPath(window.location.pathname))
+      setSelectedCall(null)
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [])
 
   const refreshData = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true)
@@ -272,10 +305,11 @@ function ManagerApp() {
   }, [calls, historyQuery])
 
   const nav = [
-    { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard },
-    { id: 'settings' as const, label: 'Voice settings', icon: Settings2 },
-    { id: 'history' as const, label: 'Call history', icon: Clock3 },
-    { id: 'orders' as const, label: 'Test orders', icon: Search },
+    { id: "overview" as const, label: "Overview", icon: LayoutDashboard },
+    { id: "voice" as const, label: "Voice Agent", icon: Headphones },
+    { id: "dashboard" as const, label: "Manager Dashboard", icon: Settings2 },
+    { id: "history" as const, label: "Call History", icon: Clock3 },
+    { id: "orders" as const, label: "Test Orders", icon: Search },
   ]
 
   return <div className="app-shell">
@@ -283,17 +317,19 @@ function ManagerApp() {
       <div className="brand-lockup"><div className="brand-mark"><AudioLines size={21} /></div><div><strong>ARIA</strong><span>AURA SKINCARE</span></div></div>
       <div className="workspace-label">WORKSPACE</div>
       <nav className="main-nav" aria-label="Main navigation">
-        {nav.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} onClick={() => setPage(id)}><Icon size={17} /><span>{label}</span>{id === 'history' && calls.length > 0 && <span className="nav-count">{calls.length}</span>}</button>)}
+        {nav.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => navigate(id)}><Icon size={17} /><span>{label}</span>{id === "history" && calls.length > 0 && <span className="nav-count">{calls.length}</span>}</button>)}
       </nav>
       <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={17} /><div><strong>Policy protected</strong><span>Brand rules always take priority.</span></div></div><div className="sidebar-version">DATastRAW · ASSESSMENT BUILD</div></div>
     </aside>
 
     <main className="main-area">
-      <header className="topbar"><div className="breadcrumb">Aura Skincare <ChevronRight size={14} /> <strong>{nav.find((item) => item.id === page)?.label}</strong></div><div className="topbar-right"><a className="manager-page-link" href="/">Customer page <ChevronRight size={14} /></a><span className="environment-chip"><span /> MANAGER WORKSPACE</span><button className="icon-button" aria-label="Refresh data" onClick={() => void refreshData()} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={17} /> : <RefreshCw size={17} />}</button><div className="avatar">AM</div></div></header>
+      <header className="topbar"><div className="breadcrumb">Aura Skincare <ChevronRight size={14} /> <strong>{nav.find((item) => item.id === page)?.label}</strong></div><div className="topbar-right"><span className="environment-chip"><span /> {page === "voice" ? "VOICE AGENT" : "MANAGER WORKSPACE"}</span>{page !== "voice" && <><button className="icon-button" aria-label="Refresh data" onClick={() => void refreshData()} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={17} /> : <RefreshCw size={17} />}</button><div className="avatar">AM</div></>}</div></header>
 
       {notice && <div className={`notice notice-${notice.kind}`} role="status"><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label="Dismiss message"><X size={15} /></button></div>}
 
-      {page === 'overview' && <section className="page-content">
+      {page === "voice" && <CustomerApp />}
+
+      {page === "overview" && <section className="page-content">
         <div className="page-heading"><div><div className="eyebrow">SUPPORT OPERATIONS</div><h1>Good day, Manager</h1><p>Here's what's happening across your Aura Skincare support calls.</p></div><a className="primary-button" href="/"><PhoneCall size={16} /> Open customer page</a></div>
         <div className="metrics-grid">
           <MetricCard label="Calls handled" value={dashboard.total_calls} helper="All recorded sessions" icon={PhoneCall} />
@@ -302,7 +338,7 @@ function ManagerApp() {
           <MetricCard label="Support reasons" value={dashboard.distinct_reasons_count} helper="Distinct reasons recorded" icon={Activity} />
         </div>
         <div className="overview-grid">
-          <section className="panel recent-panel"><div className="panel-heading"><div><h2>Recent calls</h2><p>Latest customer conversations</p></div><button className="text-button" onClick={() => setPage('history')}>View all <ChevronRight size={15} /></button></div>
+          <section className="panel recent-panel"><div className="panel-heading"><div><h2>Recent calls</h2><p>Latest customer conversations</p></div><button className="text-button" onClick={() => navigate("history")}>View all <ChevronRight size={15} /></button></div>
             {calls.length === 0 ? <div className="empty-state"><div className="empty-icon"><PhoneCall size={22} /></div><strong>No calls yet</strong><span>Start a conversation with Aria to see call records here.</span><a className="secondary-button" href="/">Open customer page</a></div> : <div className="call-list">{calls.slice(0, 5).map((item) => <button className="call-list-row" key={item.call_id} onClick={() => void openCall(item.call_id)}><div className="call-list-icon"><MessageSquareText size={17} /></div><div className="call-list-main"><strong>{formatIntent(item.customer_intent)}</strong><span>{item.order_id ?? item.call_id} · {formatDate(item.started_at)} at {formatTime(item.started_at)}</span></div><span className={`resolution-tag ${item.resolution_status.toLowerCase()}`}>{item.resolution_status.replaceAll('_', ' ')}</span><ChevronRight size={16} className="row-chevron" /></button>)}</div>}
           </section>
           <section className="panel reasons-panel"><div className="panel-heading"><div><h2>Top contact reasons</h2><p>Based on recorded customer intent</p></div><Activity size={18} className="muted-icon" /></div>
@@ -313,8 +349,8 @@ function ManagerApp() {
           <section className="quick-action-card"><div className="quick-action-icon"><Bot size={21} /></div><div><strong>Ready to assist</strong><p>Aria is configured for English, Hindi and Hinglish customer support.</p><a className="text-button" href="/">Go to customer page <ChevronRight size={15} /></a></div></section></div>
       </section>}
 
-      {page === 'settings' && <section className="page-content manager-settings-page">
-        <div className="page-heading"><div><div className="eyebrow">AGENT CONFIGURATION</div><h1>Voice settings</h1><p>Configure how Aria speaks to customers. Changes are saved automatically.</p></div></div>
+      {page === "dashboard" && <section className="page-content manager-settings-page">
+        <div className="page-heading"><div><div className="eyebrow">AGENT CONFIGURATION</div><h1>Manager Dashboard</h1><p>Manage the shared voice agent configuration. Changes are saved automatically.</p></div></div>
         <div className="manager-settings-layout">
           <section className="panel control-panel"><div className="panel-heading"><div><h2><Settings2 size={17} /> Manager controls</h2><p>Settings for the shared customer voice agent</p></div><button className="reset-link" onClick={() => void resetSettings()}>Reset</button></div>
             <div className="setting-block speed-setting"><div className="setting-title"><label htmlFor="speed-slider">Speaking speed</label><strong>{settings.speed.toFixed(1)}x</strong></div><input id="speed-slider" type="range" min="0.7" max="1.3" step="0.1" value={settings.speed} onChange={(event) => updateSetting('speed', Number(event.target.value))} /><div className="range-labels"><span>0.7x slower</span><span>1.3x faster</span></div><span className="setting-note">Applies from Aria's next reply during an active call.</span></div>
@@ -343,18 +379,17 @@ function ManagerApp() {
         <section className="panel orders-panel"><div className="panel-heading"><div><h2>Aura Skincare orders</h2><p>{orders.length} original demo records · reset restores the supplied data</p></div><span className="small-count">{orders.length}</span></div><div className="table-wrap"><table className="data-table orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Phone (last 4)</th><th>Item</th><th>Value</th><th>Status</th><th>Delivery details</th></tr></thead><tbody>{orders.map((order) => <tr key={order.order_id}><td><strong>{order.order_id}</strong></td><td>{order.customer}</td><td><span className="phone-digits">{order.phone_last4}</span></td><td>{order.item}</td><td>₹{order.amount_inr.toLocaleString('en-IN')}<small>{order.payment_type}</small></td><td><span className={`order-status ${order.status.toLowerCase().replaceAll(' ', '-')}`}>{order.status}</span></td><td>{order.courier && <strong>{order.courier} {order.tracking_id}</strong>}<small>{order.notes}</small></td></tr>)}</tbody></table></div></section>
       </section>}
 
-      <footer className="page-footer"><span>ARIA · AURA SKINCARE MANAGER WORKSPACE</span><span>Demo environment · Synthetic order data only</span></footer>
+      <footer className="page-footer"><span>ARIA · AURA SKINCARE {page === "voice" ? "VOICE AGENT" : "MANAGER WORKSPACE"}</span><span>Demo environment · Synthetic order data only</span></footer>
     </main>
 
     {selectedCall && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedCall(null) }}><section className="call-detail-modal" role="dialog" aria-modal="true" aria-labelledby="call-detail-title"><div className="modal-heading"><div><div className="eyebrow">SAVED CONVERSATION</div><h2 id="call-detail-title">{selectedCall.call_id}</h2><p>{formatDate(selectedCall.started_at)} · {formatTime(selectedCall.started_at)}</p></div><button className="icon-button" onClick={() => setSelectedCall(null)} aria-label="Close call details"><X size={18} /></button></div><div className="detail-summary-grid"><div><span>Customer intent</span><strong>{formatIntent(selectedCall.customer_intent)}</strong></div><div><span>Order</span><strong>{selectedCall.order_id ?? '—'}</strong></div><div><span>Verification</span><strong>{selectedCall.customer_verified ? 'Verified' : 'Not verified'}</strong></div><div><span>Resolution</span><strong>{selectedCall.resolution_status}</strong></div><div><span>Language</span><strong>{selectedCall.language}</strong></div><div><span>Sentiment</span><strong>{selectedCall.customer_sentiment}</strong></div><div><span>Human handoff</span><strong>{selectedCall.handed_off_to_human ? 'Yes' : 'No'}</strong></div></div><div className="detail-summary-text"><span>Voice settings</span><p>Speed: {selectedCall.voice_settings.speed != null ? `${selectedCall.voice_settings.speed.toFixed(1)}x` : '—'} · Tone: {selectedCall.voice_settings.tone ?? '—'} · Voice: {selectedCall.voice_settings.voice ?? '—'} · Reply length: {selectedCall.voice_settings.reply_length ?? '—'}</p></div><div className="detail-summary-text"><span>Call summary</span><p>{selectedCall.call_summary}</p></div>{selectedCall.handoff_details && <div className="detail-summary-text"><span>Human handoff</span><p>{selectedCall.handoff_details.customer} · {selectedCall.handoff_details.reason}<br />{selectedCall.handoff_details.summary}</p></div>}<div className="detail-tools"><span>Tools used</span>{selectedCall.tools_used.length ? selectedCall.tools_used.map((tool) => <span key={tool} className="tool-chip"><Check size={13} />{tool}</span>) : <small>None</small>}</div><div className="modal-transcript"><h3>Full transcript</h3>{selectedCall.transcript.length ? selectedCall.transcript.map((entry, index) => <TranscriptBubble key={`${entry.timestamp}-${index}`} entry={entry} />) : <div className="compact-empty">No transcript entries were recorded.</div>}</div></section></div>}
 
-    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing manager workspace'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the server and loading manager settings and records.'}</span></div>}
+    {loading && page !== "voice" && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : "Preparing manager workspace"}</strong><span>{backendWaking ? "The server is starting after inactivity. This may take up to a minute." : "Connecting to the server and loading manager settings and records."}</span></div>}
   </div>
 }
 
 function App() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
-  return pathname === '/manager' ? <ManagerApp /> : <CustomerApp />
+  return <ManagerApp />
 }
 
 export default App
