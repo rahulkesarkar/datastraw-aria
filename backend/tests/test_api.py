@@ -103,7 +103,7 @@ def test_dashboard_kpis_count_all_followups_and_distinct_reasons(api_client):
             response_times=[],
             handed_off_to_human=index % 2 == 1,
         )
-        for index in range(12)
+        for index in range(17)
     ]
 
     with main.SessionLocal() as db:
@@ -112,8 +112,8 @@ def test_dashboard_kpis_count_all_followups_and_distinct_reasons(api_client):
 
     dashboard = api_client.get("/api/dashboard").json()
 
-    assert dashboard["total_calls"] == 12
-    assert dashboard["needs_follow_up_count"] == 12
+    assert dashboard["total_calls"] == 17
+    assert dashboard["needs_follow_up_count"] == 17
     assert dashboard["distinct_reasons_count"] == 8
-    assert len(dashboard["calls_needing_follow_up"]) == 10
+    assert len(dashboard["calls_needing_follow_up"]) == 17
     assert len(dashboard["top_reasons"]) == 5
