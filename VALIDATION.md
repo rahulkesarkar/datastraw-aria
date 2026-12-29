@@ -89,7 +89,7 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 1. Test background-noise tolerance in a controlled environment without suppressing normal customer speech.
 2. Repeat the silence test with speaker echo isolated and verify exactly one check-in before the closing message.
 3. Independently measure customer-finish-to-first-audio latency in Chrome against the assignment target.
-4. Test an invalid order ID and incorrect phone digits through the live browser interface. Automated backend tests do not replace this live check.
+4. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
 5. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
 6. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
 7. The application has not been load-tested for 50 simultaneous calls.
