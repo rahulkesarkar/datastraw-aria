@@ -121,7 +121,7 @@ def build_live_config(settings: dict[str, Any]):
             automatic_activity_detection=types.AutomaticActivityDetection(
                 disabled=False,
                 # LOW start sensitivity reduces false interruptions from background noise.
-                start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_HIGH,
+                start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_LOW,
                 # A moderate silence window avoids cutting off natural pauses while keeping turns responsive.
                 end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_LOW,
                 prefix_padding_ms=100,
