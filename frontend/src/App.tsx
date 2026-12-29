@@ -153,6 +153,7 @@ function ManagerApp() {
   const [historyQuery, setHistoryQuery] = useState('')
   const saveTimer = useRef<number | null>(null)
   const previewAudio = useRef<HTMLAudioElement | null>(null)
+  const previousPage = useRef<Page>(page)
 
   const navigate = (nextPage: Page) => {
     const destination = PAGE_PATHS[nextPage]
@@ -221,6 +222,11 @@ function ManagerApp() {
     void loadInitialData()
     return () => { mounted = false }
   }, [])
+
+  useEffect(() => {
+    if (previousPage.current !== page && page !== "voice") void refreshData(true)
+    previousPage.current = page
+  }, [page, refreshData])
 
   useEffect(() => {
     if (!settingsLoaded) return
