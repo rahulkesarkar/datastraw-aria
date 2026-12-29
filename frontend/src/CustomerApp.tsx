@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  AudioLines, Check, ChevronRight, Clock3, Headphones, Mic, MicOff,
-  MessageSquareText, PhoneOff, RefreshCw, ShieldCheck, Sparkles, X,
+  AudioLines, Check, Clock3, Headphones, Mic, MicOff,
+  MessageSquareText, PhoneOff, ShieldCheck, Sparkles, X,
 } from 'lucide-react'
 import { useAriaCall, type CallStatus } from './hooks/useAriaCall'
-import type { ManagerSettings, Order, TranscriptEntry } from './types'
+import type { ManagerSettings, TranscriptEntry } from './types'
 import './App.css'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
@@ -98,7 +98,6 @@ function CustomerApp() {
   const [settings, setSettings] = useState<ManagerSettings>(DEFAULT_SETTINGS)
   const settingsRef = useRef<ManagerSettings>(DEFAULT_SETTINGS)
   const [settingsLoaded, setSettingsLoaded] = useState(false)
-  const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [backendWaking, setBackendWaking] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
@@ -114,14 +113,10 @@ function CustomerApp() {
         })
         if (!mounted) return
         setBackendWaking(false)
-        const [nextSettings, nextOrders] = await Promise.all([
-          api<ManagerSettings>('/api/settings'),
-          api<Order[]>('/api/orders'),
-        ])
+        const nextSettings = await api<ManagerSettings>('/api/settings')
         if (!mounted) return
         settingsRef.current = nextSettings
         setSettings(nextSettings)
-        setOrders(nextOrders)
         setSettingsLoaded(true)
       } catch (error) {
         if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to Aria.' })
@@ -166,39 +161,12 @@ function CustomerApp() {
   }, [settingsLoaded, call.isActive, call.sendSettingsUpdate])
 
   useEffect(() => {
-    if (call.orderUpdates.length === 0) return
-    const latest = call.orderUpdates[call.orderUpdates.length - 1]
-    setOrders((current) => current.map((order) => order.order_id === latest.order_id ? { ...order, status: latest.status } : order))
-  }, [call.orderUpdates])
-
-  useEffect(() => {
     if (!notice) return
     const timer = window.setTimeout(() => setNotice(null), notice.kind === 'error' ? 8000 : 2800)
     return () => window.clearTimeout(timer)
   }, [notice])
 
-  const resetOrders = async () => {
-    try {
-      await api('/api/orders/reset', { method: 'POST' })
-      setOrders(await api<Order[]>('/api/orders'))
-      setNotice({ kind: 'success', text: 'The six original sample orders have been restored.' })
-    } catch (error) {
-      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not reset demo orders.' })
-    }
-  }
-
-  return <div className="customer-shell">
-    <header className="customer-topbar">
-      <a className="customer-brand" href="/" aria-label="Aura Skincare customer support home">
-        <span className="customer-brand-mark"><AudioLines size={20} /></span>
-        <span><strong>ARIA</strong><small>AURA SKINCARE</small></span>
-      </a>
-      <div className="customer-header-right">
-        <span className="customer-service-label">CUSTOMER SUPPORT</span>
-        <a href="/manager" className="manager-workspace-link">Manager workspace <ChevronRight size={15} /></a>
-      </div>
-    </header>
-
+  return <div className="customer-shell customer-embedded">
     <main className="customer-main">
       <div className="customer-intro">
         <div><div className="eyebrow">AURA SKINCARE SUPPORT</div><h1>How can we help today?</h1><p>Speak naturally with Aria in English, Hindi or Hinglish. No account is required.</p></div>
@@ -237,28 +205,7 @@ function CustomerApp() {
 
           {call.toolsUsed.length > 0 && <section className="panel tools-panel"><div className="panel-heading"><div><h2>Actions during this call</h2><p>Backend tools actually executed</p></div><ShieldCheck size={18} className="muted-icon" /></div><div className="tool-chips">{call.toolsUsed.map((tool) => <span className="tool-chip" key={tool}><Check size={13} />{tool}</span>)}</div></section>}
         </div>
-
-        <aside className="customer-aside">
-          <section className="panel customer-helper-panel">
-            <div className="panel-heading"><div><h2>Test helper</h2><p>Sample order IDs and registered phone digits</p></div><button className="reset-link" onClick={() => void resetOrders()}><RefreshCw size={13} /> Reset</button></div>
-            <div className="customer-order-list">
-              {orders.map((order) => <div className="customer-order-row" key={order.order_id}>
-                <div><strong>{order.order_id}</strong><span>{order.customer}</span></div>
-                <div><span className="customer-phone">Phone · <strong>{order.phone_last4}</strong></span><span className={`order-status ${order.status.toLowerCase().replaceAll(' ', '-')}`}>{order.status}</span></div>
-              </div>)}
-            </div>
-            <p className="customer-helper-footnote">These six fictional orders are provided for assignment testing.</p>
-          </section>
-
-          <section className="panel customer-guidance-panel">
-            <div className="customer-guidance-icon"><ShieldCheck size={18} /></div>
-            <h2>Your details stay protected</h2>
-            <p>For order-specific help, Aria will ask for your order ID and the last four digits of the registered phone number before sharing order information.</p>
-          </section>
-        </aside>
       </div>
-
-      <footer className="customer-footer"><span>ARIA · AURA SKINCARE CUSTOMER SUPPORT</span><span>Browser-based voice support · No customer login required</span></footer>
     </main>
 
     {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing Aria'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the support service and loading sample orders.'}</span></div>}
