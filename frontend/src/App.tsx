@@ -22,6 +22,37 @@ const DEFAULT_SETTINGS: ManagerSettings = {
   custom_instructions: '',
 }
 
+const STARTUP_RETRY_DELAYS_MS = [1500, 2500, 4000, 6000, 8000, 8000, 8000, 8000, 8000, 8000]
+
+async function waitForBackendReady(onRetry: () => void): Promise<void> {
+  for (let attempt = 0; attempt <= STARTUP_RETRY_DELAYS_MS.length; attempt += 1) {
+    let response: Response
+    try {
+      response = await fetch(`${API_BASE}/api/health`, {
+        signal: AbortSignal.timeout(10000),
+      })
+    } catch {
+      const delay = STARTUP_RETRY_DELAYS_MS[attempt]
+      if (delay === undefined) break
+      onRetry()
+      await new Promise((resolve) => window.setTimeout(resolve, delay))
+      continue
+    }
+
+    if (response.ok) return
+    if (response.status < 500 && response.status !== 408 && response.status !== 429) {
+      throw new Error(`Backend health check failed (${response.status}). Please check the deployment configuration.`)
+    }
+
+    const delay = STARTUP_RETRY_DELAYS_MS[attempt]
+    if (delay === undefined) break
+    onRetry()
+    await new Promise((resolve) => window.setTimeout(resolve, delay))
+  }
+
+  throw new Error("Aria's server is taking longer than expected to start. Please refresh the page and try again.")
+}
+
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -37,7 +68,6 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.json() as Promise<T>
 }
-
 function parseStoredDate(value?: string | null): Date | null {
   if (!value) return null
 
@@ -107,6 +137,7 @@ function App() {
   const [dashboard, setDashboard] = useState<DashboardData>({ total_calls: 0, resolved_calls: 0, resolved_share_percent: 0, needs_follow_up_count: 0, distinct_reasons_count: 0, top_reasons: [], calls_needing_follow_up: [] })
   const [selectedCall, setSelectedCall] = useState<CallRecord | null>(null)
   const [loading, setLoading] = useState(true)
+  const [backendWaking, setBackendWaking] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
   const [previewingVoice, setPreviewingVoice] = useState<string | null>(null)
@@ -136,18 +167,36 @@ function App() {
 
   useEffect(() => {
     let mounted = true
-    Promise.all([api<ManagerSettings>('/api/settings'), api<Order[]>('/api/orders'), api<CallRecord[]>('/api/calls'), api<DashboardData>('/api/dashboard')])
-      .then(([nextSettings, nextOrders, nextCalls, nextDashboard]) => {
+
+    const loadInitialData = async () => {
+      try {
+        await waitForBackendReady(() => {
+          if (mounted) setBackendWaking(true)
+        })
         if (!mounted) return
+
+        setBackendWaking(false)
+        const [nextSettings, nextOrders, nextCalls, nextDashboard] = await Promise.all([
+          api<ManagerSettings>('/api/settings'),
+          api<Order[]>('/api/orders'),
+          api<CallRecord[]>('/api/calls'),
+          api<DashboardData>('/api/dashboard'),
+        ])
+        if (!mounted) return
+
         setSettings(nextSettings)
         setOrders(nextOrders)
         setCalls(nextCalls)
         setDashboard(nextDashboard)
-      })
-      .catch((error: unknown) => {
+        setSettingsLoaded(true)
+      } catch (error: unknown) {
         if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to the Aria backend.' })
-      })
-      .finally(() => { if (mounted) { setSettingsLoaded(true); setLoading(false) } })
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+
+    void loadInitialData()
     return () => { mounted = false }
   }, [])
 
@@ -339,7 +388,7 @@ function App() {
 
     {selectedCall && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedCall(null) }}><section className="call-detail-modal" role="dialog" aria-modal="true" aria-labelledby="call-detail-title"><div className="modal-heading"><div><div className="eyebrow">SAVED CONVERSATION</div><h2 id="call-detail-title">{selectedCall.call_id}</h2><p>{formatDate(selectedCall.started_at)} · {formatTime(selectedCall.started_at)}</p></div><button className="icon-button" onClick={() => setSelectedCall(null)} aria-label="Close call details"><X size={18} /></button></div><div className="detail-summary-grid"><div><span>Customer intent</span><strong>{formatIntent(selectedCall.customer_intent)}</strong></div><div><span>Order</span><strong>{selectedCall.order_id ?? '—'}</strong></div><div><span>Verification</span><strong>{selectedCall.customer_verified ? 'Verified' : 'Not verified'}</strong></div><div><span>Resolution</span><strong>{selectedCall.resolution_status}</strong></div><div><span>Language</span><strong>{selectedCall.language}</strong></div><div><span>Sentiment</span><strong>{selectedCall.customer_sentiment}</strong></div><div><span>Human handoff</span><strong>{selectedCall.handed_off_to_human ? 'Yes' : 'No'}</strong></div></div><div className="detail-summary-text"><span>Voice settings</span><p>Speed: {selectedCall.voice_settings.speed != null ? `${selectedCall.voice_settings.speed.toFixed(1)}x` : '—'} · Tone: {selectedCall.voice_settings.tone ?? '—'} · Voice: {selectedCall.voice_settings.voice ?? '—'} · Reply length: {selectedCall.voice_settings.reply_length ?? '—'}</p></div><div className="detail-summary-text"><span>Call summary</span><p>{selectedCall.call_summary}</p></div>{selectedCall.handoff_details && <div className="detail-summary-text"><span>Human handoff</span><p>{selectedCall.handoff_details.customer} · {selectedCall.handoff_details.reason}<br />{selectedCall.handoff_details.summary}</p></div>}<div className="detail-tools"><span>Tools used</span>{selectedCall.tools_used.length ? selectedCall.tools_used.map((tool) => <span key={tool} className="tool-chip"><Check size={13} />{tool}</span>) : <small>None</small>}</div><div className="modal-transcript"><h3>Full transcript</h3>{selectedCall.transcript.length ? selectedCall.transcript.map((entry, index) => <TranscriptBubble key={`${entry.timestamp}-${index}`} entry={entry} />) : <div className="compact-empty">No transcript entries were recorded.</div>}</div></section></div>}
 
-    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>Preparing Aria</strong><span>Loading manager settings and demo data</span></div>}
+    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing Aria'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the server and loading manager settings and demo data.'}</span></div>}
   </div>
 }
 
