@@ -194,7 +194,7 @@ function ManagerApp() {
     if (saveTimer.current) window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => {
       api<ManagerSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(settings) })
-        .then((saved) => {
+        .then(() => {
           setNotice({ kind: 'success', text: 'Manager settings saved.' })
         })
         .catch((error: unknown) => setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not save manager settings.' }))
