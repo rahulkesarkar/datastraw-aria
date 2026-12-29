@@ -2,7 +2,7 @@
 
 ## Who uses this and why
 
-I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. The support manager uses the control panel to configure Aria and review customer calls.
+I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. Customers use the public voice page at `/`; the support manager uses a separate `/manager` workspace to configure Aria and review customer calls. The customer page does not require a login. The manager route is also directly accessible in this assessment build because manager authentication was not requested in the assignment.
 
 I selected Option A, the Manager Dashboard, because it helps support managers understand how many calls are handled, how many are resolved, the most common customer reasons and which cases need follow-up.
 
@@ -12,7 +12,7 @@ I selected Option A, the Manager Dashboard, because it helps support managers un
 
 2. **Backend-enforced business rules:** I implemented order verification and cancellation through FastAPI. I rejected relying only on prompts or frontend checks because the backend must independently enforce identity verification, explicit cancellation confirmation and Processing status.
 
-3. **Persistent call records and Option A:** I used React and TypeScript for the interface and database-backed records for call history, orders and manager settings. I chose the Manager Dashboard instead of the other additional options because it makes the required call records useful for support operations. I avoided browser-only storage because records must survive refreshes.
+3. **Separate user pages and persistent records:** I used React and TypeScript with separate customer (`/`) and manager (`/manager`) routes because customers need a simple call interface while managers need configuration, history and dashboard tools. I kept both pages connected to the same backend and database so settings and records are shared. The customer page checks persisted manager settings and forwards supported changes to an active call; voice selection is identified as applying from the next call. I used database-backed records rather than browser-only storage because call history must survive refreshes. I selected Option A, the Manager Dashboard, instead of the other optional features because it makes the required call records useful for support operations.
 
 ## One AI mistake I caught
 
