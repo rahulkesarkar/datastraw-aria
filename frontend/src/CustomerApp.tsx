@@ -169,7 +169,7 @@ function CustomerApp() {
   return <div className="customer-shell customer-embedded">
     <main className="customer-main">
       <div className="customer-intro">
-        <div><div className="eyebrow">AURA SKINCARE SUPPORT</div><h1>How can we help today?</h1><p>Speak naturally with Aria in English, Hindi or Hinglish. No account is required.</p></div>
+        <div><div className="eyebrow">AURA SKINCARE SUPPORT</div><h1>Talk to Aria</h1><p>Start a call and speak naturally in English, Hindi or Hinglish. No customer login is required.</p></div>
         <StatusPill status={call.status} />
       </div>
 
@@ -208,7 +208,7 @@ function CustomerApp() {
       </div>
     </main>
 
-    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing Aria'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the support service and loading sample orders.'}</span></div>}
+    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing Aria'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the support service and loading voice settings.'}</span></div>}
   </div>
 }
 
