@@ -1,11 +1,11 @@
 # Validation Status — Aria, Aura Skincare
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 ## 1. Automated and local environment checks
 
-- Backend automated tests: **38 passed** on the updated navigation branch (`pytest tests -q`, 0.33 seconds).
-- Frontend TypeScript check and production build: **passed before the latest Reset/Refresh frontend correction**; Vite 8.4.6 transformed 2,244 modules. The latest frontend commit still needs a fresh build/deployment check.
+- Previously recorded backend automated test run: **38 passed** (`pytest tests -q`, 0.33 seconds); this run predates the final unbounded-follow-up query and its revised 17-record regression test.
+- Previously recorded frontend TypeScript check and production build: **passed**; Vite 8.4.6 transformed 2,244 modules. Render subsequently reported the updated frontend deployments as Deployed. The latest regression-test edit has not been executed in this environment.
 - AudioWorklet JavaScript syntax check: **passed** with no syntax error.
 - Local backend health endpoint: **HTTP 200**; service reported status ok, voice provider configured, and model gemini-4-live.
 - Local frontend development server: **HTTP 200**.
@@ -36,7 +36,7 @@ Last updated: 29 December 2026
 ### Interruption, silence and voice controls
 
 - During a live response, Aria stopped speaking when the customer interrupted and listened for the follow-up. The transcript captured only part of the interruption phrase, so speech recognition during barge-in was not fully accurate.
-- During a silence test, Aria issued a check-in, later gave a polite closing that it would end the chat, and the call ended automatically without the customer pressing End Call. The transcript also showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. Automatic termination worked; the exact one-check-in sequence still needs a clean test with acoustic echo isolated.
+- I confirmed that a silence test produced a check-in, polite closing and automatic call termination. The transcript in one earlier test showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. A clean isolated test of exactly one check-in, without echo, remains outstanding.
 - The Manager Panel showed the 0.7x–1.3x speaking-speed range with 1.0x default. Audible speed changes were tested earlier.
 - Manager voice-related tests included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions and settings persistence after refresh. I confirmed that active-call speed/tone changes work in the deployed workspace. I also confirmed that Reset restores defaults and the Call History Refresh button reloads records successfully.
 - Background-noise tolerance has not been independently verified.
@@ -87,12 +87,11 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 
 ## 6. Remaining checks and limitations
 
-1. Test background-noise tolerance in a controlled environment without suppressing normal customer speech.
-3. Independently measure customer-finish-to-first-audio latency in Chrome against the assignment target.
-4. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
-5. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
-6. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
-7. After the latest Overview change is Live on Render, verify that all follow-up records appear in the scrollable panel and that each row opens its call details.
+1. Test light background-noise tolerance in a controlled environment without suppressing normal customer speech.
+2. Independently measure customer-finish-to-first-audio latency in Chrome against the assignment target; the visible response-start timing is diagnostic, not an independent end-to-end measurement.
+3. Test an incorrect registered phone suffix through the live browser interface. The abbreviated ID `103` was rejected and the full ID `ORD103` was accepted; an incorrect phone suffix has not yet been tested. Automated backend tests do not replace this live check.
+4. Audit the actual saved values of every required structured call-record field across multiple call scenarios.
+5. Check remaining free-tier AI quota and preserve capacity for evaluator testing and the interview.
 
 Operating limitations:
 
@@ -127,12 +126,12 @@ The updated workspace navigation is implemented on branch `separate-customer-man
 - The redundant refresh icon beside the AM avatar has been removed.
 - The written Refresh button on Call History reloads call records and reports the result.
 
-**Latest Overview correction committed after those checks:**
-- The backend dashboard query no longer caps follow-up records at ten.
-- The frontend no longer limits the list to three rows.
-- The list is displayed in a bounded, scrollable panel, and each row remains clickable to open its call details.
-- This latest change still needs a successful Render deployment and browser verification. The current frontend/backend source changes have not been rebuilt in this environment.
+**Overview follow-up list — deployed and verified:**
+- The dashboard API no longer caps follow-up records at ten.
+- The frontend no longer limits the rendered list to three rows.
+- The public dashboard response returned `needs_follow_up_count: 17` and 17 entries in `calls_needing_follow_up`.
+- I confirmed that all 17 records are visible and accessible in the scrollable Overview panel; each row opens its saved call details.
 
-**Previously verified automated checks:** the backend test suite passed (38 tests), and the prior frontend TypeScript check and production build passed (Vite 8.4.6; 2,244 modules). Those results predate the latest frontend corrections.
+**Regression-test update:** I changed the dashboard test to create 17 follow-up records and assert that all 17 are returned. The previous recorded suite had 38 passing tests, but the suite has not been run again after this last test edit. Render's frontend and backend deployments were Live, and I confirmed the deployed 17-record result.
 
 Separate mobile-layout testing and exhaustive direct-route testing are not assignment requirements. Remaining limitations and checks are listed above.
