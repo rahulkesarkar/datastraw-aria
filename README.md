@@ -459,7 +459,7 @@ The Render deployment uses a free web-service plan. Free services can spin down 
 
 The backend receives the Gemini API key and PostgreSQL connection string through Render environment variables. The Gemini key is not placed in frontend code or committed to GitHub.
 
-I ran the final automated checks against the merged application source on GitHub Actions: 38 backend tests passed, Python compilation passed, and the frontend TypeScript/production build passed with Vite 8.4.6 (2,244 modules). [View the verification run](https://github.com/rahulkesarkar/eva-soft-skincare/actions/runs/52590374633). The temporary workflow was removed after the run; no additional CI workflow remains in the repository.
+I ran the final automated checks against the merged application source on GitHub Actions: 38 backend tests passed, Python compilation passed, and the frontend TypeScript/production build passed with Vite 8.4.6 (2,244 modules). [View the verification run](https://github.com/rahulkesarkar/eva-soft-skincare/actions/runs/53111310315). The temporary workflow was removed after the run; no additional CI workflow remains in the repository.
 
 ## 13. Known limitations and remaining refinement
 
