@@ -72,10 +72,10 @@ def build_call_summary(context: CallContext, intent: str) -> str:
     if context.cancelled_order_id:
         return f"Customer asked to cancel {context.cancelled_order_id}. The order was in Processing and was cancelled after explicit confirmation."
     if context.resolution_status == "RESOLVED" and order_id:
-        return f"Customer contacted Aura Skincare about {intent.replace('_', ' ').lower()} for {order_id}. The request was handled according to the applicable brand policy."
+        return f"Customer contacted Soft Skincare about {intent.replace('_', ' ').lower()} for {order_id}. The request was handled according to the applicable brand policy."
     if order_id:
-        return f"Customer contacted Aura Skincare about {intent.replace('_', ' ').lower()} for {order_id}. No completed action was recorded."
-    return f"Customer contacted Aura Skincare about {intent.replace('_', ' ').lower()}."
+        return f"Customer contacted Soft Skincare about {intent.replace('_', ' ').lower()} for {order_id}. No completed action was recorded."
+    return f"Customer contacted Soft Skincare about {intent.replace('_', ' ').lower()}."
 
 
 def create_call(db: Session, settings_snapshot: dict[str, Any]) -> CallRecord:
