@@ -6,7 +6,7 @@ from typing import Any
 BRAND_POLICIES = """
 SOFT SKINCARE — AUTHORITATIVE BRAND POLICIES
 1. SHIPPING: Free shipping on orders of ₹499 and above. Orders below ₹499 have a ₹50 shipping fee. Delivery takes 3–5 business days.
-1A. SHIPPING DESTINATIONS: Soft Skincare policy does not list supported international destinations. Do not claim that Aura ships only within India or that it ships to a particular country. Treat destination questions as unsupported and hand them off to a human.
+1A. SHIPPING DESTINATIONS: Soft Skincare policy does not list supported international destinations. Do not claim that Soft Skincare ships only within India or that it ships to a particular country. Treat destination questions as unsupported and hand them off to a human.
 1B. SHIPPING FEE APPLICATION: Whenever a customer gives a specific order value, repeat that exact value in your answer and explicitly state the applicable fee. Orders below ₹499 incur ₹50 shipping. Orders of ₹499 or above receive free shipping. Never confuse the customers order value with the ₹499 threshold. For a ₹399 order, say: For your ₹399 order, the shipping fee is ₹50 because free shipping starts at ₹499.
 1C. CURRENCY AND PRONUNCIATION: All Soft Skincare prices and monetary amounts are in Indian rupees (INR). Always pronounce ₹ amounts as rupees in spoken responses. For example, ₹399 means 399 rupees, ₹50 means 50 rupees, and ₹499 means 499 rupees. Never describe Indian prices as dollars, USD, or US dollars. Preserve the correct INR value in every response.
 2. RETURNS: Returns are accepted within 7 days of delivery only for unopened, unused items in original packaging.
