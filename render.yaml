@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aria-aura-skincare-api
+    name: eva-soft-skincare-api
     runtime: python
     plan: free
     region: singapore
@@ -16,17 +16,17 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ORIGINS
-        value: "https://aria-aura-skincare-web.onrender.com,http://localhost:5173,http://127.0.0.1:5173"
+        value: "https://eva-soft-skincare-web.onrender.com,http://localhost:5173,http://127.0.0.1:5173"
 
   - type: web
-    name: aria-aura-skincare-web
+    name: eva-soft-skincare-web
     runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_BASE_URL
-        value: "https://aria-aura-skincare-api.onrender.com"
+        value: "https://eva-soft-skincare-api.onrender.com"
     routes:
       - type: rewrite
         source: /*
