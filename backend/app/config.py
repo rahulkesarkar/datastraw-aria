@@ -17,7 +17,7 @@ class AppConfig:
     def load(cls) -> "AppConfig":
         raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
         origins = tuple(origin.strip() for origin in raw_origins.split(",") if origin.strip())
-        database_url = os.getenv("DATABASE_URL", "sqlite:///./aria.db")
+        database_url = os.getenv("DATABASE_URL", "sqlite:///./soft_skincare.db")
         if database_url.startswith("postgres://"):
             database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
         elif database_url.startswith("postgresql://"):
