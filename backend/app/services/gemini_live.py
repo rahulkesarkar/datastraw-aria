@@ -27,11 +27,11 @@ ALLOWED_LENGTHS = {"Short", "Detailed"}
 TOOL_SPECS = [
     {
         "name": "get_order_details",
-        "description": "Look up an Aura Skincare order. Verify the order ID against the customer's last four registered phone digits before returning any order data.",
+        "description": "Look up an Soft Skincare order. Verify the order ID against the customer's last four registered phone digits before returning any order data.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
-                "order_id": {"type": "STRING", "description": "Aura Skincare order ID, for example ORD-103."},
+                "order_id": {"type": "STRING", "description": "Soft Skincare order ID, for example ORD-103."},
                 "phone_last4": {"type": "STRING", "description": "Last four digits of the registered phone number."},
             },
             "required": ["order_id", "phone_last4"],
@@ -39,16 +39,16 @@ TOOL_SPECS = [
     },
     {
         "name": "cancel_order",
-        "description": "Cancel a verified order only after the order is Processing, Aria has repeated the order and item, and the customer gave a clear yes to that cancellation confirmation.",
+        "description": "Cancel a verified order only after the order is Processing, Eva has repeated the order and item, and the customer gave a clear yes to that cancellation confirmation.",
         "parameters": {
             "type": "OBJECT",
-            "properties": {"order_id": {"type": "STRING", "description": "Verified Aura Skincare order ID."}},
+            "properties": {"order_id": {"type": "STRING", "description": "Verified Soft Skincare order ID."}},
             "required": ["order_id"],
         },
     },
     {
         "name": "transfer_to_human",
-        "description": "Create a simulated human handoff when the customer requests a person, reports a damaged or defective product, or asks something not covered by Aura Skincare policies.",
+        "description": "Create a simulated human handoff when the customer requests a person, reports a damaged or defective product, or asks something not covered by Soft Skincare policies.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -214,7 +214,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
                 if speaker == "customer":
                     context.last_customer_utterance = value
                     # A non-affirmative answer consumes the pending confirmation.
-                    # Aria must repeat the cancellation details and ask again before any later yes can cancel.
+                    # Eva must repeat the cancellation details and ask again before any later yes can cancel.
                     consume_nonaffirmative_confirmation(context, value)
                     context.last_user_speech_at = time.monotonic()
                     context.silence_stage = 0
@@ -224,7 +224,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
                             context,
                             "transfer_to_human",
                             {
-                                "reason": "International shipping destination is not documented in Aura policy",
+                                "reason": "International shipping destination is not documented in Soft Skincare policy",
                                 "summary": "Customer asked about international shipping availability: " + value[:400],
                             },
                         )
@@ -265,7 +265,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
 
             async def client_to_model() -> None:
                 audio_packet_count = 0
-                logger.info("Aria browser-to-Gemini task started")
+                logger.info("Eva browser-to-Gemini task started")
                 while not stop_event.is_set():
                     message = await websocket.receive_json()
                     message_type = message.get("type")
@@ -273,7 +273,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
                         audio_packet_count += 1
                         if audio_packet_count == 1 or audio_packet_count % 100 == 0:
                             encoded = message.get("data") or ""
-                            logger.info("Aria received microphone packet %s (base64 chars=%s)", audio_packet_count, len(encoded))
+                            logger.info("Eva received microphone packet %s (base64 chars=%s)", audio_packet_count, len(encoded))
                     if message_type == "audio.chunk":
                         encoded = message.get("data")
                         if not encoded:
@@ -344,7 +344,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
                             "voice_applies_next_call": voice_applies_next_call,
                         })
                     elif message_type == "call.end":
-                        logger.warning("Aria browser sent explicit call.end")
+                        logger.warning("Eva browser sent explicit call.end")
                         stop_event.set()
                         break
                     elif message_type == "call.ping":
@@ -381,7 +381,7 @@ async def handle_live_call(websocket: WebSocket) -> None:
                                 text_value = str(event_value(output_transcription, "text", "") or "").strip()
                                 if text_value:
                                     current_model_text = merge_transcript(current_model_text, text_value)
-                                    await safe_send(websocket, {"type": "transcript.partial", "speaker": "aria", "text": current_model_text})
+                                    await safe_send(websocket, {"type": "transcript.partial", "speaker": "eva", "text": current_model_text})
 
                             model_turn = event_value(server_content, "model_turn")
                             if model_turn:
@@ -413,12 +413,12 @@ async def handle_live_call(websocket: WebSocket) -> None:
                                     current_user_text = ""
                                 if current_model_text.strip():
                                     response_time = current_response_latency_ms
-                                    await commit_transcript("aria", current_model_text, response_time)
+                                    await commit_transcript("eva", current_model_text, response_time)
                                     current_model_text = ""
                                     current_response_latency_ms = None
                                 context.model_is_speaking = False
-                                # Start the customer-silence timer after Aria finishes speaking,
-                                # not while Aria is still generating a response.
+                                # Start the customer-silence timer after Eva finishes speaking,
+                                # not while Eva is still generating a response.
                                 context.last_user_speech_at = time.monotonic()
                                 await safe_send(websocket, {"type": "audio.stop"})
                                 await safe_send(websocket, {"type": "call.status", "status": "listening"})
@@ -488,19 +488,19 @@ async def handle_live_call(websocket: WebSocket) -> None:
                         await safe_send(websocket, {"type": "call.end_requested"})
                         return
 
-            receive_task = asyncio.create_task(model_to_client(), name="aria-gemini-receive")
-            send_task = asyncio.create_task(client_to_model(), name="aria-browser-send")
-            silence_task = asyncio.create_task(silence_watchdog(), name="aria-silence-watchdog")
+            receive_task = asyncio.create_task(model_to_client(), name="eva-gemini-receive")
+            send_task = asyncio.create_task(client_to_model(), name="eva-browser-send")
+            silence_task = asyncio.create_task(silence_watchdog(), name="eva-silence-watchdog")
             done, pending = await asyncio.wait(
                 {receive_task, send_task, silence_task},
                 return_when=asyncio.FIRST_COMPLETED,
             )
-            logger.error("Aria call task completed first: %s", ", ".join(sorted(task.get_name() for task in done)))
+            logger.error("Eva call task completed first: %s", ", ".join(sorted(task.get_name() for task in done)))
             for task in done:
                 if task.cancelled():
-                    logger.error("Aria task %s was cancelled", task.get_name())
+                    logger.error("Eva task %s was cancelled", task.get_name())
                 else:
-                    logger.error("Aria task %s result exception=%r", task.get_name(), task.exception())
+                    logger.error("Eva task %s result exception=%r", task.get_name(), task.exception())
             stop_event.set()
             for task in pending:
                 task.cancel()
@@ -513,11 +513,11 @@ async def handle_live_call(websocket: WebSocket) -> None:
             finalise_call(db, context)
             await safe_send(websocket, {"type": "call.ended", "call_id": context.call_id})
     except WebSocketDisconnect:
-        logger.warning("Aria browser WebSocket disconnected")
+        logger.warning("Eva browser WebSocket disconnected")
         if context:
             finalise_call(db, context)
     except Exception as exc:
-        logger.exception("Aria voice session failed: %s", exc)
+        logger.exception("Eva voice session failed: %s", exc)
         await safe_send(websocket, {"type": "call.error", "message": f"Voice call failed: {exc}"})
         if context:
             finalise_call(db, context)
@@ -549,7 +549,7 @@ async def generate_voice_preview(db, voice: str) -> bytes:
                 prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
             )
         ),
-        system_instruction=types.Content(parts=[types.Part(text="Speak the following preview sentence exactly, naturally and clearly: Hello, thank you for calling Aura Skincare. My name is Aria, and I am here to help you.")]),
+        system_instruction=types.Content(parts=[types.Part(text="Speak the following preview sentence exactly, naturally and clearly: Hello, thank you for calling Soft Skincare. My name is Eva, and I am here to help you.")]),
     )
 
     async def collect_preview() -> bytes:
