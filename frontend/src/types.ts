@@ -26,7 +26,7 @@ export interface Order {
 }
 
 export interface TranscriptEntry {
-  speaker: 'customer' | 'aria'
+  speaker: 'customer' | 'eva'
   text: string
   timestamp: string
   response_time_ms?: number | null
