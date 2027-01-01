@@ -1,4 +1,4 @@
-# Validation Status — Aria, Aura Skincare
+# Validation Status — Eva, Soft Skincare
 
 Last updated: 30 December 2026
 
@@ -7,7 +7,7 @@ Last updated: 30 December 2026
 - Final automated checks on the merged application source: **38 backend tests passed** (`python -m pytest tests -q`, 0.65 seconds), including the revised 17-record follow-up regression test.
 - Python compilation passed: `python -m compileall -q backend/app backend/tests`.
 - Frontend dependency installation passed (`npm ci`). TypeScript check and production build passed (`npm run build`); Vite 8.4.6 transformed 2,244 modules and built successfully in 311 ms.
-- The checks ran on GitHub Actions in run [52590374633](https://github.com/rahulkesarkar/datastraw-aria/actions/runs/52590374633). I removed the one-off workflow after the run; no permanent workflow was added.
+- The checks ran on GitHub Actions in run [52590374633](https://github.com/rahulkesarkar/eva-soft-skincare/actions/runs/52590374633). I removed the one-off workflow after the run; no permanent workflow was added.
 - AudioWorklet JavaScript syntax check: **passed** with no syntax error.
 - Local backend health endpoint: **HTTP 200**; service reported status ok, voice provider configured, and model gemini-4-live.
 - Local frontend development server: **HTTP 200**.
@@ -17,29 +17,29 @@ Last updated: 30 December 2026
 
 ### Voice conversations and policies
 
-- Aria greeted the customer and handled multiple spoken turns in Chrome.
+- Eva greeted the customer and handled multiple spoken turns in Chrome.
 - Shipping policy: free shipping at ₹499 and above; ₹50 below ₹499.
 - Delivery timeframe: 3–5 business days.
-- Returns: Aria stated the 7-day window and the unopened, unused and original-packaging conditions; it explicitly confirmed that an opened product cannot be returned.
-- Damaged product: Aria stated the 48-hour reporting deadline, requested photos, and recorded a simulated human handoff. The handoff panel showed the reason and summary. One response repeated the human-connection message.
-- Medical/product-suitability question: Aria declined to provide medical or suitability advice and recorded a human handoff.
-- COD: Aria rejected a ₹2,799 order for COD and accepted a ₹2,000 order with UPI at the door.
-- The live transcript displayed customer and Aria messages with response-start timing information.
+- Returns: Eva stated the 7-day window and the unopened, unused and original-packaging conditions; it explicitly confirmed that an opened product cannot be returned.
+- Damaged product: Eva stated the 48-hour reporting deadline, requested photos, and recorded a simulated human handoff. The handoff panel showed the reason and summary. One response repeated the human-connection message.
+- Medical/product-suitability question: Eva declined to provide medical or suitability advice and recorded a human handoff.
+- COD: Eva rejected a ₹2,799 order for COD and accepted a ₹2,000 order with UPI at the door.
+- The live transcript displayed customer and Eva messages with response-start timing information.
 
 ### Order verification and cancellation guardrails
 
-- Aria asked for both the order ID and the last four registered phone digits.
-- When the order ID was supplied without the phone digits, Aria withheld order details and asked for the missing verification value.
-- I tested an incorrect registered phone suffix through the public voice interface. Aria rejected the verification and stated that the digits did not match.
-- ORD-103 was verified using 1177; Aria reported the order as Processing.
-- Aria repeated the exact order and product, requested explicit confirmation, and cancelled only after the customer confirmed.
+- Eva asked for both the order ID and the last four registered phone digits.
+- When the order ID was supplied without the phone digits, Eva withheld order details and asked for the missing verification value.
+- I tested an incorrect registered phone suffix through the public voice interface. Eva rejected the verification and stated that the digits did not match.
+- ORD-103 was verified using 1177; Eva reported the order as Processing.
+- Eva repeated the exact order and product, requested explicit confirmation, and cancelled only after the customer confirmed.
 - A later verified lookup reported ORD-103 as Cancelled.
-- ORD-101 (Out for Delivery) and ORD-105 (Shipped) were not cancelled. Aria explained that delivery could be refused at the door.
+- ORD-101 (Out for Delivery) and ORD-105 (Shipped) were not cancelled. Eva explained that delivery could be refused at the door.
 
 ### Interruption, silence and voice controls
 
-- During a live response, Aria stopped speaking when the customer interrupted and listened for the follow-up. The transcript captured only part of the interruption phrase, so speech recognition during barge-in was not fully accurate.
-- I confirmed that a silence test produced a check-in, polite closing and automatic call termination. The transcript in one earlier test showed extra prompts and a customer entry matching Aria's greeting, consistent with possible speaker-to-microphone echo. A clean isolated test of exactly one check-in, without echo, remains outstanding.
+- During a live response, Eva stopped speaking when the customer interrupted and listened for the follow-up. The transcript captured only part of the interruption phrase, so speech recognition during barge-in was not fully accurate.
+- I confirmed that a silence test produced a check-in, polite closing and automatic call termination. The transcript in one earlier test showed extra prompts and a customer entry matching Eva's greeting, consistent with possible speaker-to-microphone echo. A clean isolated test of exactly one check-in, without echo, remains outstanding.
 - The Manager Panel showed the 0.7x–1.3x speaking-speed range with 1.0x default. Audible speed changes were tested earlier.
 - Manager voice-related tests included tone changes, voice previews (Aoede and Kore), language controls (Auto-detect, English, Hindi and Hinglish), Short and Detailed replies, custom instructions and settings persistence after refresh. I confirmed that active-call speed/tone changes work in the deployed workspace. I also confirmed that Reset restores defaults and the Call History Refresh button reloads records successfully.
 - I confirmed that light background noise does not unnecessarily interrupt the live conversation.
@@ -71,16 +71,16 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 
 ## 4. Public deployment checks
 
-- Public frontend: https://aria-aura-skincare-web.onrender.com
-- Public backend health endpoint: https://aria-aura-skincare-api.onrender.com/api/health
+- Public frontend: https://eva-soft-skincare-web.onrender.com
+- Public backend health endpoint: https://eva-soft-skincare-api.onrender.com/api/health
 - Public backend health check returned HTTP 200 and reported the voice provider as configured.
 - I opened the public frontend in Chrome Incognito without signing in.
 - I started a public voice call, asked about shipping charges, heard the correct spoken response, and saw the live transcript.
 - I made a second public call and then opened Call History. Both public calls appeared after refreshing the page.
 - I opened the public shipping-policy record and checked its structured call details, voice settings and transcript.
-- I tested public order retrieval in a separate voice call. The abbreviated ID `103` was not found; after supplying the full ID `ORD103` and registered phone suffix `1177`, Aria verified the customer and returned the Green Tea Face Wash + Toner order as Processing, with a total of ₹850.
+- I tested public order retrieval in a separate voice call. The abbreviated ID `103` was not found; after supplying the full ID `ORD103` and registered phone suffix `1177`, Eva verified the customer and returned the Green Tea Face Wash + Toner order as Processing, with a total of ₹850.
 - I inspected the saved public order-lookup call record: `customer_verified` was `true`, `order_id` was `ORD103`, and `tools_used` included `get_order_details`.
-- I tested an incorrect registered phone suffix through the public voice interface; Aria responded that the digits did not match.
+- I tested an incorrect registered phone suffix through the public voice interface; Eva responded that the digits did not match.
 - The public transcript showed 9 messages. The interface reported 0.60s average response start and 0.53s for the latest response; these are UI diagnostics. Separately, I confirmed in a live test that the assignment's response-time target is met.
 - The public app is deployed on Render with a persistent Neon PostgreSQL database. I confirmed that the updated Voice Agent deployment is Live and works. I also confirmed that interruption, silence handling, active-call speed/tone changes, order lookup, cancellation and human handoff work, and that the handoff is recorded.
 - I confirmed that Reset restores the defaults and that Call History Refresh reloads call records and displays its result message.
@@ -111,8 +111,8 @@ These figures are peak usage over the selected 28-day period, not remaining quot
 Operating limitations:
 
 - Human handoff is simulated; the application does not connect an actual support representative.
-- Customer photo upload for damaged-item claims is not implemented. Aria requests photos and records the handoff, but does not collect or upload the images.
-- The application uses synthetic Aura Skincare data only.
+- Customer photo upload for damaged-item claims is not implemented. Eva requests photos and records the handoff, but does not collect or upload the images.
+- The application uses synthetic Soft Skincare data only.
 - Free-tier AI and hosting resources have usage and availability limits.
 - The Rate Limits dashboard was checked directly for the selected project and 28-day range. The figures above are historical peak-usage comparisons; they do not report remaining quota.
 - Render Free can spin down after inactivity; a cold-start delay may occur.
