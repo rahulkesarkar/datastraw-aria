@@ -67,7 +67,7 @@ async function waitForBackendReady(onRetry: () => void): Promise<void> {
     await new Promise((resolve) => window.setTimeout(resolve, delay))
   }
 
-  throw new Error("Aria's server is taking longer than expected to start. Please refresh the page and try again.")
+  throw new Error("Eva's server is taking longer than expected to start. Please refresh the page and try again.")
 }
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -131,9 +131,9 @@ function MetricCard({ label, value, helper, icon: Icon, trend }: {
 }
 
 function TranscriptBubble({ entry }: { entry: TranscriptEntry }) {
-  return <div className={`transcript-row ${entry.speaker === 'aria' ? 'from-aria' : 'from-customer'}`}>
-    <div className="transcript-avatar">{entry.speaker === 'aria' ? <Sparkles size={15} /> : <MessageSquareText size={15} />}</div>
-    <div className="transcript-body"><div className="transcript-meta"><strong>{entry.speaker === 'aria' ? 'Aria' : 'Customer'}</strong><span>{formatTime(entry.timestamp)}</span>{entry.response_time_ms != null && <span className="latency-chip">{(entry.response_time_ms / 1000).toFixed(2)}s response</span>}</div><p>{entry.text}</p></div>
+  return <div className={`transcript-row ${entry.speaker === 'eva' ? 'from-eva' : 'from-customer'}`}>
+    <div className="transcript-avatar">{entry.speaker === 'eva' ? <Sparkles size={15} /> : <MessageSquareText size={15} />}</div>
+    <div className="transcript-body"><div className="transcript-meta"><strong>{entry.speaker === 'eva' ? 'Eva' : 'Customer'}</strong><span>{formatTime(entry.timestamp)}</span>{entry.response_time_ms != null && <span className="latency-chip">{(entry.response_time_ms / 1000).toFixed(2)}s response</span>}</div><p>{entry.text}</p></div>
   </div>
 }
 
@@ -244,7 +244,7 @@ function ManagerApp() {
         setDashboard(nextDashboard)
         setSettingsLoaded(true)
       } catch (error: unknown) {
-        if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to the Aria backend.' })
+        if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to the Eva backend.' })
       } finally {
         if (mounted) setLoading(false)
       }
@@ -372,7 +372,7 @@ function ManagerApp() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-lockup"><div className="brand-mark"><AudioLines size={21} /></div><div><strong>ARIA</strong><span>AURA SKINCARE</span></div></div>
+      <div className="brand-lockup"><div className="brand-mark"><AudioLines size={21} /></div><div><strong>EVA</strong><span>AURA SKINCARE</span></div></div>
       <div className="workspace-label">WORKSPACE</div>
       <nav className="main-nav" aria-label="Main navigation">
         {nav.map(({ id, label, icon: Icon }) => <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => navigate(id)}><Icon size={17} /><span>{label}</span>{id === "history" && calls.length > 0 && <span className="nav-count">{calls.length}</span>}</button>)}
@@ -396,7 +396,7 @@ function ManagerApp() {
         </div>
         <div className="overview-grid">
           <section className="panel recent-panel"><div className="panel-heading"><div><h2>Recent calls</h2><p>Latest customer conversations</p></div><button className="text-button" onClick={() => navigate("history")}>View all <ChevronRight size={15} /></button></div>
-            {calls.length === 0 ? <div className="empty-state"><div className="empty-icon"><PhoneCall size={22} /></div><strong>No calls yet</strong><span>Start a conversation with Aria to see call records here.</span><a className="secondary-button" href="/">Open customer page</a></div> : <div className="call-list">{calls.slice(0, 5).map((item) => <button className="call-list-row" key={item.call_id} onClick={() => void openCall(item.call_id)}><div className="call-list-icon"><MessageSquareText size={17} /></div><div className="call-list-main"><strong>{formatIntent(item.customer_intent)}</strong><span>{item.order_id ?? item.call_id} · {formatDate(item.started_at)} at {formatTime(item.started_at)}</span></div><span className={`resolution-tag ${item.resolution_status.toLowerCase()}`}>{item.resolution_status.replaceAll('_', ' ')}</span><ChevronRight size={16} className="row-chevron" /></button>)}</div>}
+            {calls.length === 0 ? <div className="empty-state"><div className="empty-icon"><PhoneCall size={22} /></div><strong>No calls yet</strong><span>Start a conversation with Eva to see call records here.</span><a className="secondary-button" href="/">Open customer page</a></div> : <div className="call-list">{calls.slice(0, 5).map((item) => <button className="call-list-row" key={item.call_id} onClick={() => void openCall(item.call_id)}><div className="call-list-icon"><MessageSquareText size={17} /></div><div className="call-list-main"><strong>{formatIntent(item.customer_intent)}</strong><span>{item.order_id ?? item.call_id} · {formatDate(item.started_at)} at {formatTime(item.started_at)}</span></div><span className={`resolution-tag ${item.resolution_status.toLowerCase()}`}>{item.resolution_status.replaceAll('_', ' ')}</span><ChevronRight size={16} className="row-chevron" /></button>)}</div>}
           </section>
           <section className="panel reasons-panel"><div className="panel-heading"><div><h2>Top contact reasons</h2><p>Based on recorded customer intent</p></div><Activity size={18} className="muted-icon" /></div>
             {dashboard.top_reasons.length === 0 ? <div className="compact-empty">Reason breakdown will appear after your first call.</div> : <div className="reason-bars">{dashboard.top_reasons.map((reason) => { const max = Math.max(...dashboard.top_reasons.map((entry) => entry.count), 1); return <div className="reason-row" key={reason.reason}><div className="reason-label"><span>{formatIntent(reason.reason)}</span><strong>{reason.count}</strong></div><div className="reason-track"><div className="reason-fill" style={{ width: `${(reason.count / max) * 100}%` }} /></div></div> })}</div>}
@@ -428,14 +428,14 @@ function ManagerApp() {
       </section>}
 
       {page === 'orders' && <section className="page-content"><div className="page-heading"><div><h1>Test orders</h1></div><button className="secondary-button" onClick={() => void resetOrders()}><RefreshCw size={15} /> Reset demo data</button></div>
-        <section className="panel orders-panel"><div className="panel-heading"><div><h2>Aura Skincare orders</h2></div><span className="small-count">{orders.length}</span></div><div className="table-wrap"><table className="data-table orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Phone (last 4)</th><th>Item</th><th>Value</th><th>Status</th><th>Delivery details</th></tr></thead><tbody>{orders.map((order) => <tr key={order.order_id}><td><strong>{order.order_id}</strong></td><td>{order.customer}</td><td><span className="phone-digits">{order.phone_last4}</span></td><td>{order.item}</td><td>₹{order.amount_inr.toLocaleString('en-IN')}<small>{order.payment_type}</small></td><td><span className={`order-status ${order.status.toLowerCase().replaceAll(' ', '-')}`}>{order.status}</span></td><td>{order.courier && <strong>{order.courier} {order.tracking_id}</strong>}<small>{order.notes}</small></td></tr>)}</tbody></table></div></section>
+        <section className="panel orders-panel"><div className="panel-heading"><div><h2>Soft Skincare orders</h2></div><span className="small-count">{orders.length}</span></div><div className="table-wrap"><table className="data-table orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Phone (last 4)</th><th>Item</th><th>Value</th><th>Status</th><th>Delivery details</th></tr></thead><tbody>{orders.map((order) => <tr key={order.order_id}><td><strong>{order.order_id}</strong></td><td>{order.customer}</td><td><span className="phone-digits">{order.phone_last4}</span></td><td>{order.item}</td><td>₹{order.amount_inr.toLocaleString('en-IN')}<small>{order.payment_type}</small></td><td><span className={`order-status ${order.status.toLowerCase().replaceAll(' ', '-')}`}>{order.status}</span></td><td>{order.courier && <strong>{order.courier} {order.tracking_id}</strong>}<small>{order.notes}</small></td></tr>)}</tbody></table></div></section>
       </section>}
 
     </main>
 
     {selectedCall && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedCall(null) }}><section className="call-detail-modal" role="dialog" aria-modal="true" aria-labelledby="call-detail-title"><div className="modal-heading"><div><div className="eyebrow">SAVED CONVERSATION</div><h2 id="call-detail-title">{selectedCall.call_id}</h2><p>{formatDate(selectedCall.started_at)} · {formatTime(selectedCall.started_at)}</p></div><button className="icon-button" onClick={() => setSelectedCall(null)} aria-label="Close call details"><X size={18} /></button></div><div className="detail-summary-grid"><div><span>Customer intent</span><strong>{formatIntent(selectedCall.customer_intent)}</strong></div><div><span>Order</span><strong>{selectedCall.order_id ?? '—'}</strong></div><div><span>Verification</span><strong>{selectedCall.customer_verified ? 'Verified' : 'Not verified'}</strong></div><div><span>Resolution</span><strong>{selectedCall.resolution_status}</strong></div><div><span>Language</span><strong>{selectedCall.language}</strong></div><div><span>Sentiment</span><strong>{selectedCall.customer_sentiment}</strong></div><div><span>Human handoff</span><strong>{selectedCall.handed_off_to_human ? 'Yes' : 'No'}</strong></div></div><div className="detail-summary-text"><span>Voice settings</span><p>Speed: {selectedCall.voice_settings.speed != null ? `${selectedCall.voice_settings.speed.toFixed(1)}x` : '—'} · Tone: {selectedCall.voice_settings.tone ?? '—'} · Voice: {selectedCall.voice_settings.voice ?? '—'} · Reply length: {selectedCall.voice_settings.reply_length ?? '—'}</p></div><div className="detail-summary-text"><span>Call summary</span><p>{selectedCall.call_summary}</p></div>{selectedCall.handoff_details && <div className="detail-summary-text"><span>Human handoff</span><p>{selectedCall.handoff_details.customer} · {selectedCall.handoff_details.reason}<br />{selectedCall.handoff_details.summary}</p></div>}<div className="detail-tools"><span>Tools used</span>{selectedCall.tools_used.length ? selectedCall.tools_used.map((tool) => <span key={tool} className="tool-chip"><Check size={13} />{tool}</span>) : <small>None</small>}</div><div className="modal-transcript"><h3>Full transcript</h3>{selectedCall.transcript.length ? selectedCall.transcript.map((entry, index) => <TranscriptBubble key={`${entry.timestamp}-${index}`} entry={entry} />) : <div className="compact-empty">No transcript entries were recorded.</div>}</div></section></div>}
 
-    {loading && page !== "voice" && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : "Preparing manager workspace"}</strong><span>{backendWaking ? "The server is starting after inactivity. This may take up to a minute." : "Connecting to the server and loading manager settings and records."}</span></div>}
+    {loading && page !== "voice" && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Eva's server" : "Preparing manager workspace"}</strong><span>{backendWaking ? "The server is starting after inactivity. This may take up to a minute." : "Connecting to the server and loading manager settings and records."}</span></div>}
   </div>
 }
 
