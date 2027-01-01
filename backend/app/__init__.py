@@ -1,1 +1,1 @@
-"""Aria backend application package."""
+"""Eva backend application package."""
