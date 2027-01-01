@@ -16,7 +16,7 @@ def test_call_record_persists_transcript_tools_and_structured_summary(db_session
     record = create_call(db_session, settings)
     context = CallContext(call_id=record.call_id, settings_snapshot=settings)
     add_transcript_entry(db_session, context, "customer", "Where is my order ORD-101?", datetime.now(timezone.utc).isoformat())
-    add_transcript_entry(db_session, context, "aria", "Please share the last four digits of your phone number.", datetime.now(timezone.utc).isoformat(), 950)
+    add_transcript_entry(db_session, context, "eva", "Please share the last four digits of your phone number.", datetime.now(timezone.utc).isoformat(), 950)
     context.tools_used.append("get_order_details")
     finalise_call(db_session, context)
     saved = db_session.get(type(record), record.call_id)
