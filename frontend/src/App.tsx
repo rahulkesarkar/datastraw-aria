@@ -372,7 +372,7 @@ function ManagerApp() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-lockup"><div className="brand-mark"><AudioLines size={21} /></div><div><strong>EVA</strong><span>AURA SKINCARE</span></div></div>
+      <div className="brand-lockup"><div className="brand-mark"><AudioLines size={21} /></div><div><strong>EVA</strong><span>SOFT SKINCARE</span></div></div>
       <div className="workspace-label">WORKSPACE</div>
       <nav className="main-nav" aria-label="Main navigation">
         {nav.map(({ id, label, icon: Icon }) => <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => navigate(id)}><Icon size={17} /><span>{label}</span>{id === "history" && calls.length > 0 && <span className="nav-count">{calls.length}</span>}</button>)}
