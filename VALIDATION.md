@@ -1,6 +1,6 @@
 # Validation Status — Eva, Soft Skincare
 
-Last updated: 30 December 2026
+Last updated: 1 January 2027
 
 ## 1. Automated and local environment checks
 
@@ -73,6 +73,7 @@ Top contact reasons in that local snapshot were Other (37), Shipping Policy (17)
 
 - Public frontend: https://eva-soft-skincare-web.onrender.com
 - Public backend health endpoint: https://eva-soft-skincare-api.onrender.com/api/health
+- **Rebrand deployment is pending:** These are the new target hostnames configured in `render.yaml`. I have not renamed the existing Render services or verified the new URLs yet. The live checks listed in this section were performed on the original deployment before the name change; repeat the public smoke test after renaming and redeploying both services.
 - Public backend health check returned HTTP 200 and reported the voice provider as configured.
 - I opened the public frontend in Chrome Incognito without signing in.
 - I started a public voice call, asked about shipping charges, heard the correct spoken response, and saw the live transcript.
