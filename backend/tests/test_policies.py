@@ -1,7 +1,7 @@
 from app.policies import BRAND_POLICIES, build_system_instruction
 
 
-def test_all_required_aura_policies_are_present():
+def test_all_required_soft_skincare_policies_are_present():
     for required_text in (
         "₹499", "₹50", "3–5 business days", "7 days", "48 hours",
         "Processing", "Out for Delivery", "₹2,500", "medical advice",
