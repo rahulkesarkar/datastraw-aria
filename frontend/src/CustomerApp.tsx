@@ -3,7 +3,7 @@ import {
   AudioLines, Check, Clock3, Headphones, Mic, MicOff,
   MessageSquareText, PhoneOff, ShieldCheck, Sparkles, X,
 } from 'lucide-react'
-import { useAriaCall, type CallStatus } from './hooks/useAriaCall'
+import { useEvaCall, type CallStatus } from './hooks/useEvaCall'
 import type { ManagerSettings, TranscriptEntry } from './types'
 import './App.css'
 
@@ -44,7 +44,7 @@ async function waitForBackendReady(onRetry: () => void): Promise<void> {
     await new Promise((resolve) => window.setTimeout(resolve, delay))
   }
 
-  throw new Error("Aria's server is taking longer than expected to start. Please refresh the page and try again.")
+  throw new Error("Eva's server is taking longer than expected to start. Please refresh the page and try again.")
 }
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -81,11 +81,11 @@ function StatusPill({ status }: { status: CallStatus }) {
 }
 
 function TranscriptBubble({ entry }: { entry: TranscriptEntry }) {
-  return <div className={`transcript-row ${entry.speaker === 'aria' ? 'from-aria' : 'from-customer'}`}>
-    <div className="transcript-avatar">{entry.speaker === 'aria' ? <Sparkles size={15} /> : <MessageSquareText size={15} />}</div>
+  return <div className={`transcript-row ${entry.speaker === 'eva' ? 'from-eva' : 'from-customer'}`}>
+    <div className="transcript-avatar">{entry.speaker === 'eva' ? <Sparkles size={15} /> : <MessageSquareText size={15} />}</div>
     <div className="transcript-body">
       <div className="transcript-meta">
-        <strong>{entry.speaker === 'aria' ? 'Aria' : 'Customer'}</strong>
+        <strong>{entry.speaker === 'eva' ? 'Eva' : 'Customer'}</strong>
         <span>{formatTime(entry.timestamp)}</span>
         {entry.response_time_ms != null && <span className="latency-chip">{(entry.response_time_ms / 1000).toFixed(2)}s response</span>}
       </div>
@@ -101,7 +101,7 @@ function CustomerApp() {
   const [loading, setLoading] = useState(true)
   const [backendWaking, setBackendWaking] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
-  const call = useAriaCall(settings)
+  const call = useEvaCall(settings)
 
   useEffect(() => {
     let mounted = true
@@ -119,7 +119,7 @@ function CustomerApp() {
         setSettings(nextSettings)
         setSettingsLoaded(true)
       } catch (error) {
-        if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to Aria.' })
+        if (mounted) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to connect to Eva.' })
       } finally {
         if (mounted) setLoading(false)
       }
@@ -169,7 +169,7 @@ function CustomerApp() {
   return <div className="customer-shell customer-embedded">
     <main className="customer-main">
       <div className="customer-intro">
-        <div><h1>Talk to Aria</h1></div>
+        <div><h1>Talk to Eva</h1></div>
         <StatusPill status={call.status} />
       </div>
 
@@ -179,9 +179,9 @@ function CustomerApp() {
         <div className="customer-call-column">
           <section className="call-stage panel customer-call-stage">
             <div className="call-stage-top"><span className="call-id">{call.callId ?? 'NEW SESSION'}</span></div>
-            <div className={`aria-orb orb-${call.status}`}><div className="orb-inner"><AudioLines size={34} /></div><span className="orb-ring ring-one" /><span className="orb-ring ring-two" /></div>
-            <h2>{call.status === 'speaking' ? 'Aria is speaking' : call.status === 'thinking' ? 'Aria is thinking' : call.status === 'listening' ? 'Aria is listening' : call.status === 'connecting' ? 'Connecting to Aria' : call.status === 'ended' ? 'Call completed' : 'Your support assistant'}</h2>
-            <p className="stage-subtitle">{call.status === 'speaking' ? 'You can interrupt at any time.' : call.status === 'listening' ? 'Go ahead. Aria is listening to you.' : call.status === 'thinking' ? 'Working on the right answer.' : call.status === 'connecting' ? 'Preparing your voice session.' : 'Click Start Call and allow microphone access to begin.'}</p>
+            <div className={`eva-orb orb-${call.status}`}><div className="orb-inner"><AudioLines size={34} /></div><span className="orb-ring ring-one" /><span className="orb-ring ring-two" /></div>
+            <h2>{call.status === 'speaking' ? 'Eva is speaking' : call.status === 'thinking' ? 'Eva is thinking' : call.status === 'listening' ? 'Eva is listening' : call.status === 'connecting' ? 'Connecting to Eva' : call.status === 'ended' ? 'Call completed' : 'Your support assistant'}</h2>
+            <p className="stage-subtitle">{call.status === 'speaking' ? 'You can interrupt at any time.' : call.status === 'listening' ? 'Go ahead. Eva is listening to you.' : call.status === 'thinking' ? 'Working on the right answer.' : call.status === 'connecting' ? 'Preparing your voice session.' : 'Click Start Call and allow microphone access to begin.'}</p>
             <div className="stage-actions">
               {call.isActive
                 ? <button className="end-call-button" onClick={call.endCall}><PhoneOff size={17} /> End call</button>
@@ -195,9 +195,9 @@ function CustomerApp() {
             <div className="panel-heading"><div><h2>Live transcript</h2><p>Conversation messages and response timing</p></div><span className="transcript-count">{call.messages.length} messages</span></div>
             <div className="transcript-stream">
               {call.messages.length === 0 && !call.partialTranscript
-                ? <div className="transcript-empty"><div className="transcript-empty-icon"><MessageSquareText size={20} /></div><strong>Your conversation will appear here</strong><span>Aria's replies and your spoken messages will be transcribed live.</span></div>
+                ? <div className="transcript-empty"><div className="transcript-empty-icon"><MessageSquareText size={20} /></div><strong>Your conversation will appear here</strong><span>Eva's replies and your spoken messages will be transcribed live.</span></div>
                 : <>{call.messages.map((entry, index) => <TranscriptBubble key={`${entry.timestamp}-${index}`} entry={entry} />)}
-                  {call.partialTranscript && <div className={`transcript-row ${call.partialTranscript.speaker === 'aria' ? 'from-aria' : 'from-customer'} partial`}><div className="transcript-avatar"><AudioLines size={15} /></div><div className="transcript-body"><div className="transcript-meta"><strong>{call.partialTranscript.speaker === 'aria' ? 'Aria' : 'Customer'}</strong><span>Live</span></div><p>{call.partialTranscript.text}<span className="typing-cursor" /></p></div></div>}
+                  {call.partialTranscript && <div className={`transcript-row ${call.partialTranscript.speaker === 'eva' ? 'from-eva' : 'from-customer'} partial`}><div className="transcript-avatar"><AudioLines size={15} /></div><div className="transcript-body"><div className="transcript-meta"><strong>{call.partialTranscript.speaker === 'eva' ? 'Eva' : 'Customer'}</strong><span>Live</span></div><p>{call.partialTranscript.text}<span className="typing-cursor" /></p></div></div>}
                 </>}
             </div>
             {call.responseTimes.length > 0 && <div className="latency-footer"><Clock3 size={14} /><span>Average response start: <strong>{(call.responseTimes.reduce((sum, item) => sum + item, 0) / call.responseTimes.length / 1000).toFixed(2)}s</strong></span><span>Latest: <strong>{(call.responseTimes[call.responseTimes.length - 1] / 1000).toFixed(2)}s</strong></span></div>}
@@ -208,7 +208,7 @@ function CustomerApp() {
       </div>
     </main>
 
-    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Aria's server" : 'Preparing Aria'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the support service and loading voice settings.'}</span></div>}
+    {loading && <div className="loading-screen"><div className="loading-mark"><AudioLines size={24} /></div><strong>{backendWaking ? "Waking up Eva's server" : 'Preparing Eva'}</strong><span>{backendWaking ? 'The server is starting after inactivity. This may take up to a minute.' : 'Connecting to the support service and loading voice settings.'}</span></div>}
   </div>
 }
 
