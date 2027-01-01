@@ -19,7 +19,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Aria — Aura Skincare Voice Support", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Eva — Soft Skincare Voice Support", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(CONFIG.cors_origins),
@@ -90,7 +90,7 @@ def call_to_dict(record: CallRecord) -> dict[str, Any]:
 def health() -> dict[str, Any]:
     return {
         "status": "ok",
-        "service": "aria-backend",
+        "service": "eva-backend",
         "voice_provider_configured": bool(CONFIG.gemini_api_key),
         "model": CONFIG.model_name,
     }
@@ -163,7 +163,7 @@ def list_orders() -> list[dict[str, Any]]:
 def reset_orders() -> dict[str, Any]:
     with SessionLocal() as db:
         reset_demo_orders(db)
-        return {"status": "reset", "message": "The six original Aura Skincare sample orders have been restored."}
+        return {"status": "reset", "message": "The six original Soft Skincare sample orders have been restored."}
 
 
 @app.get("/api/calls")
