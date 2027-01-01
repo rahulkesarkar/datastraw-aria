@@ -1,8 +1,8 @@
-# DECISIONS.md — Aria, Aura Skincare
+# DECISIONS.md — Eva, Soft Skincare
 
 ## Who uses this and why
 
-I built Aria for Aura Skincare customers who need help with order status, shipping, returns and other support questions. The application opens at `/` on the Voice Agent, where customers can speak without logging in. A shared left navigation provides Overview (`/overview`), Voice Agent (`/`), Manager Dashboard (`/manager`), Call History (`/history`) and Test Orders (`/orders`). Manager authentication is not included because it was not requested in the assignment.
+I built Eva for Soft Skincare customers who need help with order status, shipping, returns and other support questions. The application opens at `/` on the Voice Agent, where customers can speak without logging in. A shared left navigation provides Overview (`/overview`), Voice Agent (`/`), Manager Dashboard (`/manager`), Call History (`/history`) and Test Orders (`/orders`). Manager authentication is not included because it was not requested in the assignment.
 
 I selected Option A, the Manager Dashboard, because it helps support managers understand how many calls are handled, how many are resolved, the most common customer reasons and which cases need follow-up.
 
@@ -12,11 +12,11 @@ I selected Option A, the Manager Dashboard, because it helps support managers un
 
 2. **Backend-enforced business rules:** I implemented order verification and cancellation through FastAPI. I rejected relying only on prompts or frontend checks because the backend must independently enforce identity verification, explicit cancellation confirmation and Processing status.
 
-3. **One shared agent and manager workspace:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I kept one shared Aria backend and database for customers and managers rather than creating separate customer/manager backends or a separate agent for each customer. I moved configuration controls into Manager Dashboard and kept the call page focused on the conversation; this keeps settings, orders and call records consistent across the workspace.
+3. **One shared agent and manager workspace:** I made the Voice Agent the default route so an evaluator can open the app and start speaking immediately. I kept one shared Eva backend and database for customers and managers rather than creating separate customer/manager backends or a separate agent for each customer. I moved configuration controls into Manager Dashboard and kept the call page focused on the conversation; this keeps settings, orders and call records consistent across the workspace.
 
 ## One AI mistake I caught
 
-During an early cancellation test, Aria told the customer that an order had been cancelled, but its saved database status was still Processing. I caught this by checking the actual database record and performing another order lookup instead of trusting the spoken response. I corrected the cancellation confirmation handling and tested that eligible cancellations update the order while Shipped orders remain ineligible.
+During an early cancellation test, Eva told the customer that an order had been cancelled, but its saved database status was still Processing. I caught this by checking the actual database record and performing another order lookup instead of trusting the spoken response. I corrected the cancellation confirmation handling and tested that eligible cancellations update the order while Shipped orders remain ineligible.
 
 ## What would break first with 50 simultaneous calls
 
