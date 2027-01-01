@@ -111,7 +111,7 @@ h1, h2, h3, p { margin-top: 0; }
 .stage-kicker { color: #91a096; font-size: 8px; font-weight: 700; letter-spacing: .15em; display: flex; align-items: center; gap: 7px; }
 .call-id { color: #b3bdb5; font-size: 9px; font-family: monospace; }
 .live-indicator { background: #6aa579; }
-.aria-orb { z-index: 1; position: relative; width: 106px; height: 106px; margin-top: 36px; display: grid; place-items: center; }
+.eva-orb { z-index: 1; position: relative; width: 106px; height: 106px; margin-top: 36px; display: grid; place-items: center; }
 .orb-inner { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; color: #315b3d; background: linear-gradient(145deg,#e6f1e5,#caddcc); box-shadow: 0 10px 32px rgba(96,142,103,.14), inset 0 1px 0 rgba(255,255,255,.9); }
 .orb-ring { position: absolute; inset: 0; border: 1px solid #c8dfcc; border-radius: 50%; opacity: .7; }
 .ring-two { inset: -10px; opacity: .32; }
@@ -416,7 +416,7 @@ input[type=range] { width: 100%; accent-color: #527e5b; margin: 14px 0 5px; curs
 .customer-call-column { display: flex; width: 100%; max-width: 980px; min-width: 0; flex-direction: column; gap: 14px; margin: 0 auto; }
 .customer-aside { display: flex; flex-direction: column; gap: 14px; }
 .customer-call-stage { min-height: 350px; }
-.customer-call-stage .aria-orb { margin-top: 22px; }
+.customer-call-stage .eva-orb { margin-top: 22px; }
 .customer-transcript-panel { min-height: 240px; }
 .customer-helper-panel { padding: 17px; }
 .customer-helper-panel .panel-heading { align-items: flex-start; }
