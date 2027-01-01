@@ -80,7 +80,13 @@ def call_to_dict(record: CallRecord) -> dict[str, Any]:
         "customer_sentiment": record.customer_sentiment,
         "voice_settings": record.voice_settings or {},
         "call_summary": record.call_summary,
-        "transcript": record.transcript or [],
+        "transcript": [
+            {
+                **entry,
+                "speaker": "customer" if entry.get("speaker") == "customer" else "eva",
+            }
+            for entry in (record.transcript or [])
+        ],
         "response_times": record.response_times or [],
         "handoff_details": record.handoff_details,
     }
